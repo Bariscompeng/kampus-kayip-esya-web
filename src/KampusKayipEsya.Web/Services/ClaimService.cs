@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using KampusKayipEsya.Web.Data;
 using KampusKayipEsya.Web.Models;
 using KampusKayipEsya.Web.Models.Enums;
@@ -58,6 +59,7 @@ public class ClaimService(AppDbContext context, INotificationService notificatio
         await context.Claims
             .AsNoTracking()
             .Where(c => c.ClaimantId == claimantId)
+            .Include(c => c.Claimant)
             .Include(c => c.Item).ThenInclude(i => i.Location)
             .Include(c => c.Item).ThenInclude(i => i.Category)
             .Include(c => c.Item).ThenInclude(i => i.Photos)
@@ -65,10 +67,11 @@ public class ClaimService(AppDbContext context, INotificationService notificatio
             .AsSplitQuery()
             .ToListAsync(cancellationToken);
 
-    public async Task<IReadOnlyList<ItemClaim>> GetIncomingAsync(string ownerId, CancellationToken cancellationToken = default) =>
+    public async Task<IReadOnlyList<ItemClaim>> GetIncomingAsync(ItemViewer viewer, CancellationToken cancellationToken = default) =>
         await context.Claims
             .AsNoTracking()
-            .Where(c => c.Item.OwnerId == ownerId && c.Status != ClaimStatus.Cancelled)
+            .Where(KararVerebilecegi(viewer))
+            .Where(c => c.Status != ClaimStatus.Cancelled)
             .Include(c => c.Claimant)
             .Include(c => c.Item).ThenInclude(i => i.Location)
             .Include(c => c.Item).ThenInclude(i => i.Category)
@@ -78,8 +81,25 @@ public class ClaimService(AppDbContext context, INotificationService notificatio
             .AsSplitQuery()
             .ToListAsync(cancellationToken);
 
-    public Task<int> CountIncomingPendingAsync(string ownerId, CancellationToken cancellationToken = default) =>
-        context.Claims.CountAsync(c => c.Item.OwnerId == ownerId && c.Status == ClaimStatus.Pending, cancellationToken);
+    public Task<int> CountIncomingPendingAsync(ItemViewer viewer, CancellationToken cancellationToken = default) =>
+        context.Claims.Where(KararVerebilecegi(viewer)).CountAsync(c => c.Status == ClaimStatus.Pending, cancellationToken);
+
+    public async Task<ItemClaim?> GetVisibleAsync(int claimId, ItemViewer viewer, CancellationToken cancellationToken = default)
+    {
+        var claim = await context.Claims
+            .AsNoTracking()
+            .Include(c => c.Claimant)
+            .Include(c => c.Item).ThenInclude(i => i.Photos)
+            .FirstOrDefaultAsync(c => c.Id == claimId, cancellationToken);
+
+        return claim is not null && (claim.ClaimantId == viewer.UserId || viewer.CanDecideClaimsOn(claim.Item)) ? claim : null;
+    }
+
+    public Task<ClaimDecisionResult> ApproveAsync(int claimId, ItemViewer viewer, CancellationToken cancellationToken = default) =>
+        KararVerAsync(claimId, viewer, ClaimStatus.Approved, cancellationToken);
+
+    public Task<ClaimDecisionResult> RejectAsync(int claimId, ItemViewer viewer, CancellationToken cancellationToken = default) =>
+        KararVerAsync(claimId, viewer, ClaimStatus.Rejected, cancellationToken);
 
     public Task<int> CountActiveForItemAsync(int itemId, CancellationToken cancellationToken = default) =>
         context.Claims.CountAsync(c => c.ItemId == itemId && c.Status != ClaimStatus.Cancelled, cancellationToken);
@@ -94,5 +114,41 @@ public class ClaimService(AppDbContext context, INotificationService notificatio
         claim.DecidedAt = DateTime.UtcNow;
         await context.SaveChangesAsync(cancellationToken);
         return ItemChangeResult.Success;
+    }
+
+    private async Task<ClaimDecisionResult> KararVerAsync(int claimId, ItemViewer viewer, ClaimStatus karar, CancellationToken cancellationToken)
+    {
+        var claim = await context.Claims.Include(c => c.Item).FirstOrDefaultAsync(c => c.Id == claimId, cancellationToken);
+
+        // Karar yetkisi olmayan için talep yokmuş gibi davranılır (talebin varlığı sızmaz).
+        if (claim is null || !viewer.CanDecideClaimsOn(claim.Item)) return ClaimDecisionResult.NotFound;
+        if (claim.Status != ClaimStatus.Pending) return ClaimDecisionResult.NotPending;
+        if (claim.Item.Status != ItemStatus.Published) return ClaimDecisionResult.ItemNotPublished;
+
+        // Bir ilanda aynı anda tek onaylı talep: eşya iki kişiye birden söz verilmez.
+        if (karar == ClaimStatus.Approved &&
+            await context.Claims.AnyAsync(c => c.ItemId == claim.ItemId && c.Id != claim.Id && c.Status == ClaimStatus.Approved, cancellationToken))
+            return ClaimDecisionResult.AnotherApproved;
+
+        claim.Status = karar;
+        claim.DecidedAt = DateTime.UtcNow;
+        await context.SaveChangesAsync(cancellationToken);
+
+        var onay = karar == ClaimStatus.Approved;
+        await notificationService.CreateAsync(claim.ClaimantId,
+            onay ? NotificationType.ClaimApproved : NotificationType.ClaimRejected,
+            onay
+                ? $"\"{claim.Item.Title}\" ilanı için talebiniz onaylandı."
+                : $"\"{claim.Item.Title}\" ilanı için talebiniz reddedildi.",
+            "/taleplerim", cancellationToken);
+        return ClaimDecisionResult.Success;
+    }
+
+    // ItemViewer.CanDecideClaimsOn kuralının veritabanı sorgusu karşılığı.
+    private static Expression<Func<ItemClaim, bool>> KararVerebilecegi(ItemViewer viewer)
+    {
+        var userId = viewer.UserId;
+        var gorevliMi = viewer.IsStaff;
+        return c => c.Item.IsAtOffice ? gorevliMi : c.Item.OwnerId == userId;
     }
 }

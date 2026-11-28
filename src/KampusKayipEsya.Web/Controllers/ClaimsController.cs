@@ -61,7 +61,25 @@ public class ClaimsController(IClaimService claimService, UserManager<AppUser> u
 
     [HttpGet("/gelen-talepler")]
     public async Task<IActionResult> Incoming() =>
-        View(new IncomingClaimsViewModel(await claimService.GetIncomingAsync(KullaniciId)));
+        View(new IncomingClaimsViewModel(await claimService.GetIncomingAsync(ItemViewer.From(User))));
+
+    [HttpPost("/talepler/{id:int}/onayla")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Approve(int id)
+    {
+        var sonuc = await claimService.ApproveAsync(id, ItemViewer.From(User));
+        KararMesaji(sonuc, "Talep onaylandı; talep eden kişiye bildirildi.");
+        return RedirectToAction(nameof(Incoming));
+    }
+
+    [HttpPost("/talepler/{id:int}/reddet")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Reject(int id)
+    {
+        var sonuc = await claimService.RejectAsync(id, ItemViewer.From(User));
+        KararMesaji(sonuc, "Talep reddedildi; talep eden kişiye bildirildi.");
+        return RedirectToAction(nameof(Incoming));
+    }
 
     [HttpPost("/talepler/{id:int}/geri-cek")]
     [ValidateAntiForgeryToken]
@@ -78,6 +96,14 @@ public class ClaimsController(IClaimService claimService, UserManager<AppUser> u
     }
 
     private string KullaniciId => userManager.GetUserId(User)!;
+
+    private void KararMesaji(ClaimDecisionResult sonuc, string basariMesaji)
+    {
+        if (sonuc == ClaimDecisionResult.Success)
+            TempData["Basari"] = basariMesaji;
+        else
+            TempData["Hata"] = ClaimDecisionMessages.Hata(sonuc);
+    }
 
     private async Task<IActionResult?> TalepEngeli(Item ilan)
     {

@@ -13,4 +13,7 @@ namespace KampusKayipEsya.Web.Controllers.Api;
 public abstract class ApiControllerBase : ControllerBase
 {
     public const string CorsPolicy = "Api";
+
+    // Fotoğraf adresleri sözleşme gereği mutlak URL.
+    protected string PhotoUrl(string path) => $"{Request.Scheme}://{Request.Host}{Request.PathBase}/{path}";
 }

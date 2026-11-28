@@ -5,5 +5,7 @@ public enum NotificationType
 {
     ItemApproved = 0,
     ItemRejected = 1,
-    ClaimReceived = 2
+    ClaimReceived = 2,
+    ClaimApproved = 3,
+    ClaimRejected = 4
 }

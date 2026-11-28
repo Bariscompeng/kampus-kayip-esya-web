@@ -10,4 +10,7 @@ public record ItemViewer(string? UserId, bool IsStaff)
         user.IsInRole(Roles.Gorevli) || user.IsInRole(Roles.Admin));
 
     public bool Owns(Item item) => UserId is not null && item.OwnerId == UserId;
+
+    // Talebe kim karar verir: eşya bürodaysa görevli, değilse ilan sahibi. Kural yalnızca burada.
+    public bool CanDecideClaimsOn(Item item) => item.IsAtOffice ? IsStaff : Owns(item);
 }
