@@ -107,6 +107,4 @@ public class ItemsApiController(IItemService itemService) : ApiControllerBase
         ItemChangeResult.Forbidden => Problem(statusCode: StatusCodes.Status403Forbidden, title: "Bu ilanı yalnızca sahibi ya da görevli değiştirebilir."),
         _ => Problem(statusCode: StatusCodes.Status409Conflict, title: "Teslim edilmiş ya da arşivlenmiş ilan değiştirilemez.")
     };
-
-    private string PhotoUrl(string path) => $"{Request.Scheme}://{Request.Host}{Request.PathBase}/{path}";
 }

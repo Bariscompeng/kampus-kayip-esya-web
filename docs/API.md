@@ -29,9 +29,9 @@ iOS projesi (BLM4587) bu uçları kullanır. Bir uç değişecekse önce diğer 
 | `/api/items/{id}` | PUT / DELETE | Şeyma | 3 | 6. hafta | ✅ |
 | `/api/items/mine` | GET | Barış | 4 (ek) | 6. hafta | ✅ |
 | `/api/items/{id}/photos` | POST (multipart, `files`) | Barış | 4 (ek) | 5. hafta | ✅ |
-| `/api/items/{id}/claims` | POST | Şeyma | 5 | 6. hafta | ⏳ |
-| `/api/claims/mine` · `/incoming` | GET | Şeyma | 5 | 6. hafta | ⏳ |
-| `/api/claims/{id}/approve` · `/reject` | POST | Şeyma | 5 | 6. hafta | ⏳ |
+| `/api/items/{id}/claims` | POST | Şeyma | 5 | 6. hafta | ✅ |
+| `/api/claims/mine` · `/incoming` | GET | Şeyma | 5 | 6. hafta | ✅ |
+| `/api/claims/{id}/approve` · `/reject` | POST | Şeyma | 5 | 6. hafta | ✅ |
 | `/api/items/{id}/matches` | GET | Şeyma | 6 iskelet (ek) / 7 tam | 6. hafta | ⏳ |
 | `/api/claims/{id}/messages` | GET (`?before=&take=`) | Barış | 6 (ek) | 7. hafta | ⏳ |
 | `/api/claims/{id}/messages/read` | POST | Barış | 6 (ek) | 7. hafta | ⏳ |
@@ -69,6 +69,23 @@ Token 24 saat geçerlidir (`Jwt:ExpiresMinutes`); yenileme ucu yok, süresi dolu
 - Sahibi ilanı düzenleyince ilan yeniden `Pending` olur; görevlinin düzenlemesi durumu değiştirmez.
 - Fotoğraf kuralları web formuyla aynı (`PhotoService`): ilan başına toplam en fazla 5, her biri en fazla 5 MB, yalnızca JPG/PNG; dosya içeriği de kontrol edilir. Hatalar `errors.files` altında döner. Sahibi yayındaki ilana fotoğraf eklerse ilan yeniden `Pending` olur.
 - Hata kodları: 400 doğrulama (`errors`) · 401 oturum yok ya da giriş hatalı · 403 yetki yok · 404 ilan yok ya da görme yetkisi yok · 409 `Resolved`/`Archived` ilan değiştirilemez.
+
+## Talep uçları
+
+| Uç | Giriş | Gövde | Başarılı yanıt |
+|---|---|---|---|
+| `POST /api/items/{id}/claims` | gerekli | `{ verificationAnswer, message? }` | 201 talep |
+| `GET /api/claims/mine` | gerekli | sorgu: `status?, page=1, pageSize=20` (en fazla 50) | 200 liste yanıtı; kullanıcının gönderdiği talepler (geri çekilenler dahil) |
+| `GET /api/claims/incoming` | gerekli | sorgu: `status?, page=1, pageSize=20` | 200 liste yanıtı; kullanıcının karar verebileceği talepler, yanıt bekleyenler önce (geri çekilenler hariç) |
+| `POST /api/claims/{id}/approve` | karar yetkisi | — | 200 talep, `Approved` |
+| `POST /api/claims/{id}/reject` | karar yetkisi | — | 200 talep, `Rejected` |
+
+- Talep: `{ id, status, itemId, itemTitle, itemStatus, itemCoverPhotoUrl, verificationQuestion, verificationAnswer, message, claimantName, isMine, canDecide, createdAt, decidedAt }`. `claimantName` kısaltılmış addır (ör. "Mehmet K."); e-posta ve kullanıcı Id'si dönmez.
+- `ClaimStatus` = `Pending`, `Approved`, `Rejected`, `Cancelled` (geri çekildi).
+- Talep yalnızca yayındaki `Found` ilana açılır; `verificationAnswer` 2–300, `message` en fazla 500 karakter.
+- **Karar yetkisi:** ilan bürodaysa (`isAtOffice`) görevli/admin, değilse ilan sahibi. Görevlinin `incoming` listesinde büro ilanlarının talepleri de vardır. `canDecide` alanı bu kuralı ve talebin `Pending` olmasını yansıtır.
+- Bir ilanda aynı anda tek `Approved` talep olabilir. Yalnızca `Pending` talebe ve `Published` ilanda karar verilir.
+- Hata kodları: 400 doğrulama ya da kendi ilanına talep · 401 oturum yok · 404 ilan/talep yok, talep açılamaz ya da karar yetkisi yok · 409 mükerrer talep, talep artık yanıt beklemiyor, ilan yayında değil ya da başka talep onaylanmış.
 
 ## SignalR hub (`/hubs/chat`)
 

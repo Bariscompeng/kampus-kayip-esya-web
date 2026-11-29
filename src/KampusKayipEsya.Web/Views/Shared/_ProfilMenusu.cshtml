@@ -1,11 +1,9 @@
-@using Microsoft.AspNetCore.Identity
 @using KampusKayipEsya.Web.Models
 @using KampusKayipEsya.Web.Services
 @model string
-@inject UserManager<AppUser> UserManager
 @inject IClaimService ClaimService
 @{
-    var gelenBekleyen = await ClaimService.CountIncomingPendingAsync(UserManager.GetUserId(User)!);
+    var gelenBekleyen = await ClaimService.CountIncomingPendingAsync(ItemViewer.From(User));
     var baglantilar = new[]
     {
         (Anahtar: "ilanlarim", Adres: "/profilim", Simge: "bi-card-list", Baslik: "İlanlarım", Sayi: 0),

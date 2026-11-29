@@ -140,7 +140,9 @@ Tarayıcıda http://localhost:5227 açılır; ana sayfada 7 kategori kartı gör
 - İlanın sahibi kendi ilanına talep açamaz; aynı kişi aynı ilana yalnızca bir açık talep gönderebilir (geri çektiyse yeniden gönderebilir). Kayıp ve onay bekleyen ilanlara talep açılmaz.
 - **Taleplerim**: kullanıcının gönderdiği talepler, durumu (Yanıt bekliyor / Onaylandı / Reddedildi / Geri çekildi), verdiği cevap; yanıt bekleyen talep **Geri çek** ile geri alınabilir.
 - **Gelen talepler**: kullanıcının "Buldum" ilanlarına gelen talepler; talep edenin kısaltılmış adı, doğrulama sorusu ve cevap. E-posta ve telefon gösterilmez.
-- İlan silinince talepleri de silinir. Talebi onaylama/reddetme ve talep API uçları (`docs/API.md`) bu haftanın ikinci parçasıdır.
+- İlan silinince talepleri de silinir.
+- **Onayla / Reddet**: Gelen talepler sayfasında yanıt bekleyen her talebin altında; onay penceresinden sonra uygulanır. Eşya bürodaysa karar görevlinindir (talepler görevlinin Gelen talepler sayfasına düşer), değilse ilan sahibinin. Bir ilanda yalnızca bir talep onaylanabilir; talep eden kişi sonucu Taleplerim'de görür.
+- Talep API uçları: `docs/API.md` → Talep uçları.
 
 **Demo verisi (gösterim için)**
 
