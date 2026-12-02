@@ -1,0 +1,138 @@
+@using System.Globalization
+@using KampusKayipEsya.Web.ViewModels
+@model MessagesViewModel
+@{
+    var aktif = Model.Active;
+    ViewData["Title"] = aktif is null ? "Mesajlar" : $"{aktif.Counterpart} · Mesajlar";
+    ViewData["NoIndex"] = true;
+    var tr = new CultureInfo("tr-TR");
+    string Saat(DateTime utc)
+    {
+        var yerel = utc.ToLocalTime();
+        return yerel.Date == DateTime.Today ? yerel.ToString("HH:mm", tr) : yerel.ToString("d MMM HH:mm", tr);
+    }
+}
+
+<div class="page-head @(aktif is null ? "" : "d-none d-md-flex")">
+    <div>
+        <h1 class="h3">Mesajlar</h1>
+        <p class="lede">Onaylanan taleplerde eşyanın teslimi için yazışmalar. Telefon ve e-posta hiçbir yerde paylaşılmaz.</p>
+    </div>
+</div>
+
+<div class="@(aktif is null ? "" : "d-none d-md-block")">
+    <partial name="_ProfilMenusu" model="@("mesajlar")" />
+</div>
+
+@if (Model.Conversations.Count == 0)
+{
+    <div class="empty-state">
+        <i class="bi bi-chat-dots" aria-hidden="true"></i>
+        <strong>Henüz sohbetin yok.</strong>
+        <span>Bir talep onaylandığında talep eden kişiyle eşyayı bulan kişi burada yazışır.</span>
+        <a class="btn btn-outline-primary" href="/taleplerim">Taleplerime git</a>
+    </div>
+}
+else
+{
+    <div class="chat-layout @(aktif is null ? "is-list" : "is-chat")">
+        <nav class="chat-list surface" aria-label="Sohbetler">
+            <ul class="list-unstyled mb-0">
+                @foreach (var s in Model.Conversations)
+                {
+                    var secili = aktif?.ClaimId == s.ClaimId;
+                    <li>
+                        <a class="chat-list-item" href="/claims/@s.ClaimId/chat" aria-current="@(secili ? "page" : null)">
+                            @if (s.CoverPath is not null)
+                            {
+                                <img src="@Url.Content("~/" + s.CoverPath)" alt="" width="44" height="44" class="chat-list-thumb" loading="lazy" />
+                            }
+                            else
+                            {
+                                <span class="chat-list-thumb" aria-hidden="true"><i class="bi @(s.CategoryIcon ?? "bi-chat-dots")"></i></span>
+                            }
+                            <span class="chat-list-body">
+                                <span class="chat-list-top">
+                                    <span class="chat-list-name">@s.Counterpart</span>
+                                    @if (s.Summary?.LastSentAt is DateTime son)
+                                    {
+                                        <time class="chat-list-time" datetime="@son.ToString("o")">@Saat(son)</time>
+                                    }
+                                </span>
+                                <span class="chat-list-item-title">@s.ItemTitle</span>
+                                <span class="chat-list-preview">
+                                    @if (s.Summary?.LastText is string metin)
+                                    {
+                                        @(s.Summary.LastIsMine ? "Sen: " : "")@metin
+                                    }
+                                    else
+                                    {
+                                        <em>Henüz mesaj yok</em>
+                                    }
+                                </span>
+                            </span>
+                            @if (s.Summary is { UnreadCount: > 0 } o)
+                            {
+                                <span class="count-pill" title="Okunmamış mesaj">@o.UnreadCount<span class="visually-hidden"> okunmamış mesaj</span></span>
+                            }
+                        </a>
+                    </li>
+                }
+            </ul>
+        </nav>
+
+        @if (aktif is null)
+        {
+            <section class="chat-pane chat-pane-empty surface d-none d-md-flex" aria-label="Sohbet">
+                <i class="bi bi-chat-left-text" aria-hidden="true"></i>
+                <span>Soldan bir sohbet seç.</span>
+            </section>
+        }
+        else
+        {
+            <section class="chat-pane surface" id="sohbet" aria-labelledby="sohbetBaslik"
+                     data-claim-id="@aktif.ClaimId" data-user-id="@Model.UserId">
+                <header class="chat-head">
+                    <a class="btn btn-sm btn-outline-secondary d-md-none" href="/mesajlar" aria-label="Sohbet listesine dön"><i class="bi bi-arrow-left" aria-hidden="true"></i></a>
+                    <div class="chat-head-text">
+                        <h2 class="chat-head-name" id="sohbetBaslik">@aktif.Counterpart</h2>
+                        <a class="chat-head-item" href="/items/@aktif.ItemId">@aktif.ItemTitle</a>
+                    </div>
+                </header>
+
+                <ol class="chat-log list-unstyled" id="mesajlar" aria-live="polite" aria-label="Mesajlar">
+                    @if (aktif.Messages.Count == 0)
+                    {
+                        <li class="chat-empty" id="bosSohbet">Henüz mesaj yok. Teslim için yer ve zaman önermek üzere ilk mesajı sen yaz.</li>
+                    }
+                    @foreach (var m in aktif.Messages)
+                    {
+                        var benim = m.SenderId == Model.UserId;
+                        <li class="msg @(benim ? "is-mine" : "is-theirs")" data-id="@m.Id">
+                            <span class="msg-sender">@(benim ? "Sen" : m.SenderName)</span>
+                            <p class="msg-text">@m.Text</p>
+                            <time class="msg-time" datetime="@m.SentAt.ToString("o")">@Saat(m.SentAt)</time>
+                        </li>
+                    }
+                </ol>
+
+                <form class="chat-form" id="mesajFormu" autocomplete="off">
+                    <label for="mesajMetni" class="visually-hidden">Mesajın</label>
+                    <textarea id="mesajMetni" class="form-control" rows="1" maxlength="1000" placeholder="Mesaj yaz…" disabled></textarea>
+                    <button type="submit" class="btn btn-primary" id="gonderDugmesi" disabled aria-label="Gönder">
+                        <i class="bi bi-send" aria-hidden="true"></i><span class="d-none d-sm-inline ms-2">Gönder</span>
+                    </button>
+                </form>
+                <p class="chat-status" id="sohbetDurumu" role="status">Bağlanılıyor…</p>
+            </section>
+        }
+    </div>
+}
+
+@section Scripts {
+    @if (aktif is not null)
+    {
+        <script src="~/lib/microsoft-signalr/signalr.min.js"></script>
+        <script src="~/js/mesajlar.js" asp-append-version="true"></script>
+    }
+}

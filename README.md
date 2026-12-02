@@ -144,6 +144,12 @@ Tarayıcıda http://localhost:5227 açılır; ana sayfada 7 kategori kartı gör
 - **Onayla / Reddet**: Gelen talepler sayfasında yanıt bekleyen her talebin altında; onay penceresinden sonra uygulanır. Eşya bürodaysa karar görevlinindir (talepler görevlinin Gelen talepler sayfasına düşer), değilse ilan sahibinin. Bir ilanda yalnızca bir talep onaylanabilir; talep eden kişi sonucu Taleplerim'de görür.
 - Talep API uçları: `docs/API.md` → Talep uçları.
 
+**Mesajlar**
+
+- Profil menüsünden **Mesajlar** (`/mesajlar`): onaylanan taleplerin sohbet listesi (karşı tarafın kısaltılmış adı, ilan, son mesaj, okunmamış sayısı). Taleplerim ve Gelen talepler sayfalarında onaylı talebin **Mesajlaş** düğmesi doğrudan sohbete (`/claims/{id}/chat`) gider.
+- Sohbet yalnızca talep eden ile karar veren arasında; eşya bürodaysa talep eden "Kayıp Eşya Bürosu" ile yazışır. Telefon ve e-posta hiçbir yerde görünmez.
+- Anlık gönderme ve alma SignalR ile (`/hubs/chat`). Mesaj tablosu ve hub tamamlanana kadar sohbet ekranı açılır ama yazma alanı kilitli kalır ve "Anlık mesajlaşma şu an kullanılamıyor" uyarısı görünür.
+
 **Demo verisi (gösterim için)**
 
 Gösterimden önce 4 demo öğrenci hesabı ve 18 ilan (13 yayında, 3 onay bekleyen, 1 teslim edilmiş, 1 reddedilmiş) yüklenebilir. Normal açılışta yüklenmez; tekrar çalıştırılırsa ikinci kez eklemez.
@@ -186,4 +192,5 @@ dotnet run --launch-profile ag
 - [Bootstrap Icons](https://icons.getbootstrap.com/) 1.11.3 — MIT
 - [Start Bootstrap SB Admin](https://startbootstrap.com/template/sb-admin) 7.0.7 — MIT (`wwwroot/lib/sb-admin/LICENSE`)
 - [jQuery](https://jquery.com/), [jQuery Validation](https://jqueryvalidation.org/) — MIT
+- [Microsoft SignalR JavaScript istemcisi](https://github.com/dotnet/aspnetcore) 8.0.7 — MIT
 - [Swashbuckle.AspNetCore](https://github.com/domaindrivendev/Swashbuckle.AspNetCore) 10.3 — MIT
