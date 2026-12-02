@@ -2,13 +2,17 @@
 @using KampusKayipEsya.Web.Services
 @model string
 @inject IClaimService ClaimService
+@inject IMessageService MessageService
 @{
-    var gelenBekleyen = await ClaimService.CountIncomingPendingAsync(ItemViewer.From(User));
+    var izleyen = ItemViewer.From(User);
+    var gelenBekleyen = await ClaimService.CountIncomingPendingAsync(izleyen);
+    var okunmamis = await MessageService.CountUnreadAsync(izleyen.UserId!);
     var baglantilar = new[]
     {
         (Anahtar: "ilanlarim", Adres: "/profilim", Simge: "bi-card-list", Baslik: "İlanlarım", Sayi: 0),
         (Anahtar: "taleplerim", Adres: "/taleplerim", Simge: "bi-send", Baslik: "Taleplerim", Sayi: 0),
-        (Anahtar: "gelen", Adres: "/gelen-talepler", Simge: "bi-inbox", Baslik: "Gelen talepler", Sayi: gelenBekleyen)
+        (Anahtar: "gelen", Adres: "/gelen-talepler", Simge: "bi-inbox", Baslik: "Gelen talepler", Sayi: gelenBekleyen),
+        (Anahtar: "mesajlar", Adres: "/mesajlar", Simge: "bi-chat-dots", Baslik: "Mesajlar", Sayi: okunmamis)
     };
 }
 

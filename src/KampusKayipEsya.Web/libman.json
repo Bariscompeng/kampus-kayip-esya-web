@@ -12,6 +12,13 @@
       ]
     },
     {
+      "library": "microsoft-signalr@8.0.7",
+      "destination": "wwwroot/lib/microsoft-signalr",
+      "files": [
+        "signalr.min.js"
+      ]
+    },
+    {
       "provider": "jsdelivr",
       "library": "startbootstrap-sb-admin@7.0.7",
       "destination": "wwwroot/lib/sb-admin",

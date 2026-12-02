@@ -52,6 +52,11 @@ public interface IClaimService
     // Talep eden ya da karar verebilecek kişi görür; diğerleri için null.
     Task<ItemClaim?> GetVisibleAsync(int claimId, ItemViewer viewer, CancellationToken cancellationToken = default);
 
+    // Mesajlaşma: yalnızca onaylı talep; taraflar talep eden ve karar verebilecek kişi (ilan sahibi ya da büro ilanında görevli).
+    Task<IReadOnlyList<ItemClaim>> GetConversationsAsync(ItemViewer viewer, CancellationToken cancellationToken = default);
+
+    Task<ItemClaim?> GetConversationAsync(int claimId, ItemViewer viewer, CancellationToken cancellationToken = default);
+
     Task<ClaimDecisionResult> ApproveAsync(int claimId, ItemViewer viewer, CancellationToken cancellationToken = default);
 
     Task<ClaimDecisionResult> RejectAsync(int claimId, ItemViewer viewer, CancellationToken cancellationToken = default);

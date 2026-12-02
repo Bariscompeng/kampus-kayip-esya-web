@@ -1256,3 +1256,58 @@ html.tema-gecisi::view-transition-new(root) { animation: tema-reveal 640ms cubic
 @media (prefers-reduced-motion: reduce) {
   .modal.fade .modal-dialog { transition: none; transform: none; }
 }
+
+/* ---------------------------------------------------------------
+   Mesajlar (6. hafta): sohbet listesi + sohbet ekranı.
+   Masaüstünde iki sütun; telefonda tek sütun (listede liste, sohbette sohbet).
+   --------------------------------------------------------------- */
+.chat-layout { display: grid; grid-template-columns: minmax(16rem, 22rem) 1fr; gap: 1rem; align-items: start; }
+.chat-list { overflow: hidden; max-height: clamp(26rem, calc(100dvh - 18rem), 48rem); overflow-y: auto; }
+.chat-list-item {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 0.75rem; align-items: center;
+  padding: 0.75rem 1rem; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none;
+  transition: background-color 160ms var(--ease-out);
+}
+.chat-list li:last-child .chat-list-item { border-bottom: 0; }
+.chat-list-item:hover { background: var(--surface-2); color: var(--ink); }
+.chat-list-item[aria-current="page"] { background: var(--surface-2); box-shadow: inset 3px 0 0 var(--accent); }
+.chat-list-thumb { width: 2.75rem; height: 2.75rem; border-radius: var(--radius-sm); object-fit: cover; background: var(--surface-2); display: grid; place-items: center; color: var(--muted); font-size: 1.2rem; }
+.chat-list-body { min-width: 0; display: flex; flex-direction: column; gap: 0.1rem; }
+.chat-list-top { display: flex; justify-content: space-between; gap: 0.5rem; align-items: baseline; }
+.chat-list-name { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-list-time { font-size: var(--fs-xs); color: var(--muted); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.chat-list-item-title, .chat-list-preview { font-size: var(--fs-sm); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-list-item-title { color: var(--ink); opacity: 0.85; }
+
+/* Üst menü + sayfa başlığı + profil menüsü ~18rem; yazma alanı ilk ekranda görünsün */
+.chat-pane { display: flex; flex-direction: column; height: clamp(26rem, calc(100dvh - 18rem), 48rem); }
+.chat-pane-empty { align-items: center; justify-content: center; gap: 0.5rem; color: var(--muted); }
+.chat-pane-empty > i { font-size: 2rem; }
+.chat-head { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; border-bottom: 1px solid var(--line); }
+.chat-head-text { min-width: 0; }
+.chat-head-name { font-size: var(--fs-lg); font-weight: 700; margin: 0; }
+.chat-head-item { font-size: var(--fs-sm); color: var(--muted); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-head-item:hover { color: var(--ink); }
+
+.chat-log { flex: 1; overflow-y: auto; margin: 0; padding: 1rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.chat-empty { margin: auto; max-width: 22rem; text-align: center; color: var(--muted); font-size: var(--fs-sm); }
+.msg { max-width: min(36rem, 80%); padding: 0.5rem 0.8rem 0.4rem; border-radius: var(--radius); display: flex; flex-direction: column; gap: 0.1rem; }
+.msg.is-theirs { align-self: flex-start; background: var(--surface-2); color: var(--ink); border-bottom-left-radius: 3px; }
+.msg.is-mine { align-self: flex-end; background: var(--strong-bg); color: var(--strong-fg); border-bottom-right-radius: 3px; }
+.msg-sender { font-size: var(--fs-xs); font-weight: 650; opacity: 0.8; }
+.msg-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg-time { font-size: var(--fs-xs); opacity: 0.7; align-self: flex-end; font-variant-numeric: tabular-nums; }
+
+.chat-form { display: flex; gap: 0.5rem; align-items: flex-end; padding: 0.75rem 1rem 0.25rem; border-top: 1px solid var(--line); }
+.chat-form textarea { resize: none; min-height: 2.75rem; max-height: 10rem; }
+.chat-form .btn { flex-shrink: 0; min-height: 2.75rem; }
+.chat-status { margin: 0; padding: 0 1rem 0.6rem; min-height: 1.6rem; font-size: var(--fs-xs); color: var(--muted); }
+.chat-status.is-error { color: var(--lost-fg); }
+
+@media (max-width: 767.98px) {
+  .chat-layout { grid-template-columns: 1fr; }
+  .chat-layout.is-chat .chat-list { display: none; }
+  .chat-list { max-height: none; }
+  .chat-pane { height: calc(100dvh - 6.5rem); min-height: 20rem; }
+  .msg { max-width: 88%; }
+}
