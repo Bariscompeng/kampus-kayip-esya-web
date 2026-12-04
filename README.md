@@ -148,7 +148,14 @@ Tarayıcıda http://localhost:5227 açılır; ana sayfada 7 kategori kartı gör
 
 - Profil menüsünden **Mesajlar** (`/mesajlar`): onaylanan taleplerin sohbet listesi (karşı tarafın kısaltılmış adı, ilan, son mesaj, okunmamış sayısı). Taleplerim ve Gelen talepler sayfalarında onaylı talebin **Mesajlaş** düğmesi doğrudan sohbete (`/claims/{id}/chat`) gider.
 - Sohbet yalnızca talep eden ile karar veren arasında; eşya bürodaysa talep eden "Kayıp Eşya Bürosu" ile yazışır. Telefon ve e-posta hiçbir yerde görünmez.
-- Anlık gönderme ve alma SignalR ile (`/hubs/chat`). Mesaj tablosu ve hub tamamlanana kadar sohbet ekranı açılır ama yazma alanı kilitli kalır ve "Anlık mesajlaşma şu an kullanılamıyor" uyarısı görünür.
+- Anlık gönderme ve alma SignalR ile (`/hubs/chat`): mesaj sayfa yenilenmeden karşı tarafa düşer. Mesajlar `Messages` tablosunda saklanır; en fazla 1000 karakter. Sohbet açılınca karşı tarafın mesajları okundu sayılır.
+
+**Bildirimler**
+
+- Giriş yapan kullanıcının üst menüsünde **bildirim zili**: okunmamış sayısı ve son 6 bildirim. Yeni bildirim (ilan onayı/reddi, gelen talep, talep kararı, yeni mesaj) sayfa yenilenmeden zile düşer.
+- Bildirime tıklayınca okundu sayılır ve ilgili sayfaya gidilir; **Tümünü okundu yap** hepsini kapatır. Tüm liste: `/bildirimler`.
+- Aynı sohbetten art arda gelen mesajlar tek bildirimde toplanır; açık sohbete gelen mesaj bildirim oluşturmaz, doğrudan okunur.
+- Mesaj ve bildirim API uçları: `docs/API.md` → Mesaj uçları, Bildirim uçları, SignalR hub.
 
 **Demo verisi (gösterim için)**
 
@@ -185,6 +192,7 @@ dotnet run --launch-profile ag
 | `ItemPhotos` | İlan fotoğrafları tablosu (dosya yolu, sıra); ilan silinince fotoğraf satırları da silinir |
 | `ItemRejectionReason` | `Items.RejectionReason`: görevlinin ret sebebi (en fazla 500 karakter) |
 | `Claims` | "Bu benim" talepleri: ilan, talep eden, doğrulama cevabı, not, durum, tarihler. İlan silinince talepleri de silinir; aynı kişinin aynı ilana tek açık talebi olabilir |
+| `MessagesAndNotifications` | `Messages` (talep, gönderen, metin 1000, gönderilme ve okunma zamanı; talep silinince mesajları da silinir) ve `Notifications` (kullanıcı, tür, içerik 300, bağlantı, oluşturulma ve okunma zamanı) |
 
 ## Lisanslar
 

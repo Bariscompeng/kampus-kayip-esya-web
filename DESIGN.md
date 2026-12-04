@@ -94,6 +94,7 @@ Her sayfada kendi açıklaması, canonical, Open Graph ve Twitter etiketleri (`/
 
 ## Değişiklik günlüğü
 
+- 2026-12-04 — Bildirim zili: menüde tema düğmesinin yanında (telefonda da menü dışında görünür), okunmamış sayısı turuncu sayaç, açılır liste (`.notif-menu`, okunmamış satır hafif turuncu zemin ve kalın metin), yeni bildirimde zil kısa sallanır (hareket azaltmada kapalı). Telefonda liste ekranın iki yanına sabitlenir. `/bildirimler` sayfası aynı satır bileşeniyle. Dar ekranda (≤ 420 px) logo yazısı ve zil düğmesi küçülür; profil menüsü ve sekme çubuğu konumlandırma kapsayıcısı oldu (gizli ekran okuyucu metni yatay taşma yapmıyor).
 - 2026-12-02 — Mesajlar: sohbet listesi (`.chat-list`, seçili satırda solda turuncu çizgi) ve sohbet ekranı (`.chat-pane`). Balonlar: karşı taraf `--surface-2`, kendi mesajın `--strong-bg`/`--strong-fg` (turuncu yalnızca Gönder düğmesinde kalır). Telefonda tek sütun; sohbet açıkken liste, başlık ve profil menüsü gizlenir, geri düğmesi çıkar.
 
 - 2026-11-28 — Talepler: profil menüsü (`.profile-nav`, seçili bağlantı `--strong-bg` dolgulu, telefonda tek satır ve ikonsuz), talep cevabı kutusu (`.claim-answer`), bölüm başlığında sayaç (`.section-title .tab-count`). Talep durumları mevcut `.status-*` rozetleriyle gösterilir.
