@@ -70,10 +70,13 @@
                 <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
                     <span class="brand-mark" aria-hidden="true"></span>Kampüs Kayıp Eşya
                 </a>
-                <button type="button" class="theme-toggle order-md-last ms-auto ms-md-3" id="temaDugmesi" aria-label="Açık temaya geç">
-                    <i class="bi bi-moon-stars" aria-hidden="true"></i>
-                    <i class="bi bi-sun" aria-hidden="true"></i>
-                </button>
+                <div class="nav-tools order-md-last ms-auto ms-md-3">
+                    @await Component.InvokeAsync("NotificationBell")
+                    <button type="button" class="theme-toggle" id="temaDugmesi" aria-label="Açık temaya geç">
+                        <i class="bi bi-moon-stars" aria-hidden="true"></i>
+                        <i class="bi bi-sun" aria-hidden="true"></i>
+                    </button>
+                </div>
                 <button class="navbar-toggler ms-2" type="button" data-bs-toggle="collapse"
                         data-bs-target="#anaMenu" aria-controls="anaMenu"
                         aria-expanded="false" aria-label="Menüyü aç">
@@ -125,6 +128,11 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <script src="~/lib/microsoft-signalr/signalr.min.js"></script>
+        <script src="~/js/bildirimler.js" asp-append-version="true"></script>
+    }
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

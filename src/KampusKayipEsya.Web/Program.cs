@@ -1,5 +1,6 @@
 using KampusKayipEsya.Web.Controllers.Api;
 using KampusKayipEsya.Web.Data;
+using KampusKayipEsya.Web.Hubs;
 using KampusKayipEsya.Web.Models;
 using KampusKayipEsya.Web.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -65,8 +66,10 @@ builder.Services.AddSingleton<IEmailDomainValidator>(new EmailDomainValidator(
 builder.Services.AddScoped<IPhotoService, PhotoService>();
 builder.Services.AddScoped<IItemService, ItemService>();
 builder.Services.AddScoped<IClaimService, ClaimService>();
-builder.Services.AddScoped<INotificationService, NullNotificationService>();
-builder.Services.AddScoped<IMessageService, NullMessageService>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<IMessageService, MessageService>();
+builder.Services.AddSignalR()
+    .AddJsonProtocol(options => options.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 // API'ye tarayıcıdan (Flutter web testi) erişim: listedeki kökenler, geliştirmede ayrıca localhost'un her portu.
 // Token başlıkla gittiği için çerez/kimlik bilgisi paylaşılmaz. iOS yerel uygulaması CORS'a takılmaz.
@@ -152,6 +155,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+app.MapHub<ChatHub>(ChatHub.Adres);
 
 app.MapControllerRoute(
     name: "areas",
