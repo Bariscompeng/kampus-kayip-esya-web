@@ -12,6 +12,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Item> Items => Set<Item>();
     public DbSet<ItemPhoto> ItemPhotos => Set<ItemPhoto>();
     public DbSet<ItemClaim> Claims => Set<ItemClaim>();
+    public DbSet<ChatMessage> Messages => Set<ChatMessage>();
+    public DbSet<Notification> Notifications => Set<Notification>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -81,6 +83,30 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
                 .IsUnique()
                 .HasFilter("[Status] <> 'Cancelled'");
             e.HasIndex(c => new { c.ClaimantId, c.CreatedAt });
+        });
+
+        builder.Entity<ChatMessage>(e =>
+        {
+            e.Property(m => m.Text).HasMaxLength(ChatMessage.MetinEnFazla).IsRequired();
+
+            e.HasOne(m => m.Claim).WithMany()
+                .HasForeignKey(m => m.ClaimId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(m => m.Sender).WithMany()
+                .HasForeignKey(m => m.SenderId).OnDelete(DeleteBehavior.Restrict);
+
+            e.HasIndex(m => new { m.ClaimId, m.SentAt });
+        });
+
+        builder.Entity<Notification>(e =>
+        {
+            e.Property(n => n.Type).HasConversion<string>().HasMaxLength(30);
+            e.Property(n => n.Content).HasMaxLength(300).IsRequired();
+            e.Property(n => n.LinkUrl).HasMaxLength(300);
+
+            e.HasOne(n => n.User).WithMany()
+                .HasForeignKey(n => n.UserId).OnDelete(DeleteBehavior.Cascade);
+
+            e.HasIndex(n => new { n.UserId, n.CreatedAt });
         });
 
         SeedData.Apply(builder);
