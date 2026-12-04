@@ -19,6 +19,14 @@ public class ApiJwtBearerEvents : JwtBearerEvents
             context.Fail("Kullanıcı bulunamadı ya da kilitli.");
     }
 
+    public override Task MessageReceived(MessageReceivedContext context)
+    {
+        var token = context.Request.Query["access_token"].ToString();
+        if (token.Length > 0 && context.Request.Path.StartsWithSegments("/hubs"))
+            context.Token = token;
+        return Task.CompletedTask;
+    }
+
     public override async Task Challenge(JwtBearerChallengeContext context)
     {
         context.HandleResponse();

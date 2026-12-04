@@ -16,4 +16,6 @@ public interface IMessageService
     Task MarkReadAsync(int claimId, string userId, CancellationToken cancellationToken = default);
 
     Task<int> CountUnreadAsync(string userId, CancellationToken cancellationToken = default);
+
+    Task<MessageDto> SendAsync(int claimId, string senderId, string text, CancellationToken cancellationToken = default);
 }
