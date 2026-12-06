@@ -77,6 +77,10 @@ else
                     {
                         <a class="btn btn-sm btn-outline-secondary" href="/items/@ilan.Id">İlana git</a>
                     }
+                    @if (talep.Status == ClaimStatus.Approved)
+                    {
+                        <a class="btn btn-sm btn-outline-primary" href="/claims/@talep.Id/chat"><i class="bi bi-chat-dots me-1" aria-hidden="true"></i>Mesajlaş</a>
+                    }
                     @if (talep.Status == ClaimStatus.Pending)
                     {
                         <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#onayPenceresi"

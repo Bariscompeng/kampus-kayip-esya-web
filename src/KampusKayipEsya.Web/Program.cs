@@ -66,6 +66,7 @@ builder.Services.AddScoped<IPhotoService, PhotoService>();
 builder.Services.AddScoped<IItemService, ItemService>();
 builder.Services.AddScoped<IClaimService, ClaimService>();
 builder.Services.AddScoped<INotificationService, NullNotificationService>();
+builder.Services.AddScoped<IMessageService, NullMessageService>();
 
 // API'ye tarayıcıdan (Flutter web testi) erişim: listedeki kökenler, geliştirmede ayrıca localhost'un her portu.
 // Token başlıkla gittiği için çerez/kimlik bilgisi paylaşılmaz. iOS yerel uygulaması CORS'a takılmaz.

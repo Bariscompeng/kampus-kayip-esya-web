@@ -95,6 +95,12 @@ public class ClaimService(AppDbContext context, INotificationService notificatio
         return claim is not null && (claim.ClaimantId == viewer.UserId || viewer.CanDecideClaimsOn(claim.Item)) ? claim : null;
     }
 
+    public async Task<IReadOnlyList<ItemClaim>> GetConversationsAsync(ItemViewer viewer, CancellationToken cancellationToken = default) =>
+        await SohbetSorgusu(viewer).ToListAsync(cancellationToken);
+
+    public Task<ItemClaim?> GetConversationAsync(int claimId, ItemViewer viewer, CancellationToken cancellationToken = default) =>
+        SohbetSorgusu(viewer).FirstOrDefaultAsync(c => c.Id == claimId, cancellationToken);
+
     public Task<ClaimDecisionResult> ApproveAsync(int claimId, ItemViewer viewer, CancellationToken cancellationToken = default) =>
         KararVerAsync(claimId, viewer, ClaimStatus.Approved, cancellationToken);
 
@@ -142,6 +148,20 @@ public class ClaimService(AppDbContext context, INotificationService notificatio
                 : $"\"{claim.Item.Title}\" ilanı için talebiniz reddedildi.",
             "/taleplerim", cancellationToken);
         return ClaimDecisionResult.Success;
+    }
+
+    private IQueryable<ItemClaim> SohbetSorgusu(ItemViewer viewer)
+    {
+        var userId = viewer.UserId;
+        return context.Claims
+            .AsNoTracking()
+            .Where(c => c.Status == ClaimStatus.Approved)
+            .Where(c => c.ClaimantId == userId || context.Claims.Where(KararVerebilecegi(viewer)).Any(k => k.Id == c.Id))
+            .Include(c => c.Claimant)
+            .Include(c => c.Item).ThenInclude(i => i.Owner)
+            .Include(c => c.Item).ThenInclude(i => i.Category)
+            .Include(c => c.Item).ThenInclude(i => i.Photos)
+            .AsSplitQuery();
     }
 
     // ItemViewer.CanDecideClaimsOn kuralının veritabanı sorgusu karşılığı.

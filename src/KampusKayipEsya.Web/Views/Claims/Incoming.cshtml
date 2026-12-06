@@ -76,6 +76,12 @@ else
                                 <div class="claim-answer"><span class="claim-answer-label">Not</span>@talep.Message</div>
                             }
                         </div>
+                        @if (talep.Status == ClaimStatus.Approved)
+                        {
+                            <div class="my-item-actions">
+                                <a class="btn btn-sm btn-outline-primary" href="/claims/@talep.Id/chat"><i class="bi bi-chat-dots me-1" aria-hidden="true"></i>Mesajlaş</a>
+                            </div>
+                        }
                         @if (talep.Status == ClaimStatus.Pending)
                         {
                             <div class="my-item-actions">
