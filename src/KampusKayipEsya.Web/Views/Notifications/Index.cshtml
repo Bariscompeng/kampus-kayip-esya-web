@@ -1,0 +1,64 @@
+@using KampusKayipEsya.Web.Models.Enums
+@model KampusKayipEsya.Web.Dtos.PagedResponse<KampusKayipEsya.Web.Dtos.NotificationDto>
+@{
+    ViewData["Title"] = "Bildirimler";
+    ViewData["NoIndex"] = true;
+    var sayfaSayisi = Math.Max(1, (int)Math.Ceiling(Model.TotalCount / (double)Model.PageSize));
+    var okunmamisVar = Model.Items.Any(b => !b.IsRead);
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="h3">Bildirimler</h1>
+        <p class="lede">İlanların, taleplerin ve mesajların hakkındaki gelişmeler.</p>
+    </div>
+    @if (okunmamisVar)
+    {
+        <form method="post" action="/bildirimler/tumunu-okundu-yap" class="ms-auto">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-check2-all me-2" aria-hidden="true"></i>Tümünü okundu yap</button>
+        </form>
+    }
+</div>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="empty-state">
+        <i class="bi bi-bell" aria-hidden="true"></i>
+        <strong>Henüz bildirimin yok.</strong>
+        <span>İlanın onaylandığında, talep geldiğinde ya da yeni mesaj aldığında burada görünür.</span>
+    </div>
+}
+else
+{
+    <ul class="surface list-unstyled mb-0 notif-page">
+        @foreach (var b in Model.Items)
+        {
+            <li>
+                <a class="notif-item @(b.IsRead ? "" : "is-unread")" href="/bildirimler/@b.Id">
+                    <i class="bi @b.Type.Icon()" aria-hidden="true"></i>
+                    <span class="notif-text">@b.Content</span>
+                    <time class="notif-time" datetime="@b.CreatedAt.ToString("o")">@NotificationEnumExtensions.RelativeTime(b.CreatedAt)</time>
+                    @if (!b.IsRead)
+                    {
+                        <span class="visually-hidden">okunmadı</span>
+                    }
+                </a>
+            </li>
+        }
+    </ul>
+
+    @if (sayfaSayisi > 1)
+    {
+        <nav class="mt-3" aria-label="Bildirim sayfaları">
+            <ul class="pagination pagination-sm justify-content-center flex-wrap">
+                @for (var s = 1; s <= sayfaSayisi; s++)
+                {
+                    <li class="page-item @(s == Model.Page ? "active" : "")">
+                        <a class="page-link" href="/bildirimler?page=@s" aria-current="@(s == Model.Page ? "page" : null)">@s</a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    }
+}

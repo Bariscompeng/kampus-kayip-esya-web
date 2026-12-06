@@ -1,0 +1,35 @@
+@using KampusKayipEsya.Web.Models.Enums
+@model KampusKayipEsya.Web.ViewComponents.NotificationBellModel
+
+<div class="dropdown notif" id="bildirimler">
+    <button type="button" class="nav-link notif-bell" id="bildirimZili" data-bs-toggle="dropdown" data-bs-auto-close="outside"
+            aria-expanded="false" aria-label="Bildirimler" aria-describedby="bildirimSayisiMetni">
+        <i class="bi bi-bell" aria-hidden="true"></i>
+        <span class="notif-count" id="bildirimSayisi" @(Model.UnreadCount == 0 ? "hidden" : "")>@(Model.UnreadCount > 9 ? "9+" : Model.UnreadCount.ToString())</span>
+        <span class="visually-hidden" id="bildirimSayisiMetni">@Model.UnreadCount okunmamış bildirim</span>
+    </button>
+    <div class="dropdown-menu dropdown-menu-end notif-menu" aria-labelledby="bildirimZili">
+        <div class="notif-head">
+            <span class="fw-semibold">Bildirimler</span>
+            <form method="post" action="/bildirimler/tumunu-okundu-yap" class="m-0">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="returnUrl" value="@($"{Context.Request.Path}{Context.Request.QueryString}")" />
+                <button type="submit" class="btn btn-link btn-sm p-0" id="tumunuOkunduYap" @(Model.UnreadCount == 0 ? "hidden" : "")>Tümünü okundu yap</button>
+            </form>
+        </div>
+        <ul class="list-unstyled mb-0 notif-list" id="bildirimListesi">
+            @foreach (var b in Model.Recent)
+            {
+                <li>
+                    <a class="notif-item @(b.IsRead ? "" : "is-unread")" href="/bildirimler/@b.Id">
+                        <i class="bi @b.Type.Icon()" aria-hidden="true"></i>
+                        <span class="notif-text">@b.Content</span>
+                        <time class="notif-time" datetime="@b.CreatedAt.ToString("o")">@NotificationEnumExtensions.RelativeTime(b.CreatedAt)</time>
+                    </a>
+                </li>
+            }
+        </ul>
+        <p class="notif-empty" id="bildirimYok" @(Model.Recent.Count == 0 ? "" : "hidden")>Henüz bildirimin yok.</p>
+        <a class="notif-all" href="/bildirimler">Tüm bildirimler<i class="bi bi-arrow-right ms-2 arrow" aria-hidden="true"></i></a>
+    </div>
+</div>

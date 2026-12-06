@@ -33,11 +33,11 @@ iOS projesi (BLM4587) bu uçları kullanır. Bir uç değişecekse önce diğer 
 | `/api/claims/mine` · `/incoming` | GET | Şeyma | 5 | 6. hafta | ✅ |
 | `/api/claims/{id}/approve` · `/reject` | POST | Şeyma | 5 | 6. hafta | ✅ |
 | `/api/items/{id}/matches` | GET | Şeyma | 6 iskelet (ek) / 7 tam | 6. hafta | ✅ iskelet |
-| `/api/claims/{id}/messages` | GET (`?before=&take=`) | Barış | 6 (ek) | 7. hafta | ⏳ |
-| `/api/claims/{id}/messages/read` | POST | Barış | 6 (ek) | 7. hafta | ⏳ |
-| `/api/notifications` · `/unread-count` | GET | Barış | 6 (ek) | 7. hafta | ⏳ |
-| `/api/notifications/{id}/read` · `/read-all` | POST | Barış | 6 (ek) | 7. hafta | ⏳ |
-| `/hubs/chat` | SignalR | Barış | 6 | 7. hafta | ⏳ |
+| `/api/claims/{id}/messages` | GET (`?before=&take=`) | Barış | 6 (ek) | 7. hafta | ✅ |
+| `/api/claims/{id}/messages/read` | POST | Barış | 6 (ek) | 7. hafta | ✅ |
+| `/api/notifications` · `/unread-count` | GET | Barış | 6 (ek) | 7. hafta | ✅ |
+| `/api/notifications/{id}/read` · `/read-all` | POST | Barış | 6 (ek) | 7. hafta | ✅ |
+| `/hubs/chat` | SignalR | Barış | 6 | 7. hafta | ✅ |
 
 Durum: ⏳ yazılmadı · 🚧 yapılıyor · ✅ `main`'de, Swagger'da denendi
 
@@ -89,6 +89,31 @@ Token 24 saat geçerlidir (`Jwt:ExpiresMinutes`); yenileme ucu yok, süresi dolu
 - Bir ilanda aynı anda tek `Approved` talep olabilir. Yalnızca `Pending` talebe ve `Published` ilanda karar verilir.
 - Hata kodları: 400 doğrulama ya da kendi ilanına talep · 401 oturum yok · 404 ilan/talep yok, talep açılamaz ya da karar yetkisi yok · 409 mükerrer talep, talep artık yanıt beklemiyor, ilan yayında değil ya da başka talep onaylanmış.
 
+## Mesaj uçları
+
+| Uç | Giriş | Gövde | Başarılı yanıt |
+|---|---|---|---|
+| `GET /api/claims/{id}/messages` | sohbetin tarafı | sorgu: `before?` (ISO 8601), `take=50` (1–100) | 200 mesaj dizisi, **eskiden yeniye**; `before` verilirse o andan önceki en fazla `take` mesaj (yukarı kaydırınca eski mesajlar) |
+| `POST /api/claims/{id}/messages/read` | sohbetin tarafı | — | 204; karşı tarafın bu sohbetteki mesajları okundu sayılır |
+
+- Mesaj: `{ id, claimId, senderId, senderName, text, sentAt }` (hub'daki `ReceiveMessage` ile aynı). `senderName` kısaltılmış addır; büro ilanında görevlinin mesajı `"Kayıp Eşya Bürosu"` adıyla gelir.
+- Sohbet yalnızca **onaylı** talepte açılır; taraflar talep eden ve karar verebilecek kişidir. Taraf olmayana 404.
+- Mesaj göndermek REST ile değil hub ile yapılır (`SendMessage`).
+
+## Bildirim uçları
+
+| Uç | Giriş | Gövde | Başarılı yanıt |
+|---|---|---|---|
+| `GET /api/notifications` | gerekli | sorgu: `page=1, pageSize=20` (en fazla 50) | 200 liste yanıtı, en yeni önce |
+| `GET /api/notifications/unread-count` | gerekli | — | 200 `{ count }` |
+| `POST /api/notifications/{id}/read` | bildirimin sahibi | — | 200 bildirim (`isRead: true`); başkasının bildirimi 404 |
+| `POST /api/notifications/read-all` | gerekli | — | 204 |
+
+- Bildirim: `{ id, type, content, linkUrl, createdAt, isRead }`.
+- `NotificationType` = `ItemApproved`, `ItemRejected`, `ClaimReceived`, `ClaimApproved`, `ClaimRejected`, `MessageReceived`.
+- `linkUrl` sitedeki göreli adres (`/items/{id}`, `/gelen-talepler`, `/taleplerim`, `/claims/{id}/chat`); iOS bunu kendi ekranına eşler.
+- Aynı sohbetten art arda gelen mesajlar tek okunmamış `MessageReceived` bildiriminde toplanır (içerik ve zaman güncellenir).
+
 ## SignalR hub (`/hubs/chat`)
 
 | Yön | Ad | Veri |
@@ -96,6 +121,12 @@ Token 24 saat geçerlidir (`Jwt:ExpiresMinutes`); yenileme ucu yok, süresi dolu
 | İstemci → Sunucu | `JoinClaim` | `claimId` |
 | İstemci → Sunucu | `SendMessage` | `claimId, text` |
 | Sunucu → İstemci | `ReceiveMessage` | `{ id, claimId, senderId, senderName, text, sentAt }` |
-| Sunucu → İstemci | `Notify` | `{ id, type, content, linkUrl, createdAt }` |
+| İstemci → Sunucu | `MarkRead` | `claimId` (karşı tarafın mesajlarını okundu sayar) |
+| Sunucu → İstemci | `Notify` | `{ id, type, content, linkUrl, createdAt, isRead }` |
 
-WebSocket başlık gönderemediği için iOS istemcisi token'ı `?access_token=<jwt>` sorgu dizesiyle verir.
+WebSocket başlık gönderemediği için iOS istemcisi token'ı `?access_token=<jwt>` sorgu dizesiyle verir. Web sayfaları çerezle bağlanır.
+
+- Bağlantı giriş ister; anonim bağlantı 401 alır.
+- `JoinClaim` ve `SendMessage` her çağrıda kullanıcının sohbetin tarafı olduğunu kontrol eder; değilse `HubException` ("Bu sohbet bulunamadı ya da sohbete erişiminiz yok."). `JoinClaim` sohbeti okundu sayar.
+- `SendMessage`: metin kırpılır; boşsa "Boş mesaj gönderilemez.", 1000 karakteri aşarsa hata. Mesaj kaydedilir, sohbete katılmış herkese `ReceiveMessage` gider, karşı tarafa `MessageReceived` bildirimi oluşur (büro ilanında görevlilere).
+- `Notify` kullanıcıya bağlı tüm cihazlara gider (her bildirim kaydında).
