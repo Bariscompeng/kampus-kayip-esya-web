@@ -76,7 +76,8 @@ public record ItemListDto(
     DateTime CreatedAt,
     string? CoverPhotoUrl);
 
-// E-posta, telefon ve OwnerId bilinçli olarak yok; VerificationQuestion ve RejectionReason yalnızca sahibine ve görevliye dolu gelir.
+// E-posta, telefon ve OwnerId bilinçli olarak yok. RejectionReason yalnızca sahibine ve görevliye;
+// VerificationQuestion ayrıca talep açabilecek giriş yapmış kullanıcıya dolu gelir (ItemViewer.CanSeeQuestionOf).
 public record ItemDetailDto(
     int Id,
     ItemType Type,
@@ -129,7 +130,7 @@ public static class ItemDtoMapper
         item.IsAtOffice,
         item.Owner.ShortName,
         viewer.Owns(item),
-        viewer.Owns(item) || viewer.IsStaff ? item.VerificationQuestion : null,
+        viewer.CanSeeQuestionOf(item) ? item.VerificationQuestion : null,
         viewer.Owns(item) || viewer.IsStaff ? item.RejectionReason : null,
         item.Photos.OrderBy(p => p.Order).Select(p => photoUrl(p.Path)).ToList());
 

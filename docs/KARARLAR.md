@@ -121,3 +121,10 @@ Pending ──görevli onaylar──▶ Published ──sahibi/görevli teslim�
 | Talep API'si `ClaimsApiController` (web `ClaimsController` ile çakışmasın); `POST /api/items/{id}/claims` gövdesi `{ verificationAnswer, message? }` (planda geçen `kind` yok, talep yalnızca "Buldum" ilanına açılıyor). Kendi ilanı 400, mükerrer 409 | Plan ve 5. hafta kararlarıyla uyumlu | ☐ Şeyma ☐ Barış |
 | `claims/mine` ve `claims/incoming` diğer listelerle aynı biçimde (`{ items, page, pageSize, totalCount }`, `status` filtresi); sayfalama bellekte | Sözleşmedeki liste kuralı; talep listeleri kısa | ☐ Şeyma ☐ Barış |
 | `PhotoUrl` yardımcısı `ApiControllerBase`'e taşındı | İlan ve talep API'leri aynı mutlak URL'yi üretir | ☐ Şeyma ☐ Barış |
+
+## Teknik kararlar (6. hafta)
+
+| Karar | Gerekçe | Onay |
+|---|---|---|
+| `GET /api/items/{id}` `verificationQuestion` alanını talep açabilecek giriş yapmış kullanıcıya da verir (yayındaki `Found` ilan). Kural `ItemViewer.CanSeeQuestionOf` içinde | iOS'taki "Bu benim" ekranı soruyu göstermeli; web'deki talep sayfası soruyu bu kişiye zaten gösteriyor. Cevap (kanıt) gizli kalır, soru değil | ☐ Şeyma ☐ Barış |
+| `GET /api/items/{id}/matches` iskelet: aynı kategori, karşı tür, yayında, olay tarihi ±30 gün; en fazla 10, düz dizi döner | iOS eşleşmeler şeridi gerçek veriyle çalışsın; 7. haftada puanlama (metin, bina) eklenecek, yanıt biçimi değişmez | ☐ Şeyma ☐ Barış |

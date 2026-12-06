@@ -59,6 +59,18 @@ public class ItemsApiController(IItemService itemService) : ApiControllerBase
         return item.ToDetailDto(viewer, PhotoUrl);
     }
 
+    // Benzer ilanlar (iskelet, 6. hafta). Görülemeyen ilan için 404; eşleşme yoksa boş dizi.
+    [HttpGet("{id:int}/matches")]
+    [AllowAnonymous]
+    public async Task<ActionResult<IReadOnlyList<ItemListDto>>> Matches(int id, CancellationToken cancellationToken)
+    {
+        var item = await itemService.GetVisibleAsync(id, ItemViewer.From(User), cancellationToken);
+        if (item is null) return NotFound();
+
+        var eslesmeler = await itemService.GetMatchesAsync(item, cancellationToken: cancellationToken);
+        return eslesmeler.Select(i => i.ToListDto(PhotoUrl)).ToList();
+    }
+
     [HttpPost]
     public async Task<ActionResult<ItemDetailDto>> Create(ItemWriteRequest request, CancellationToken cancellationToken)
     {
