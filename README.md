@@ -5,6 +5,7 @@ Kampüste kaybolan ve bulunan eşyaları tek bir portalda toplayan ve eşyanın 
 **Ders:** BLM4581 Ağ Tabanlı Teknolojiler ve Uygulamaları · 2026–2027 Güz
 **Grup:** KampusKayipEsya · Şeyma Kula (23291513) · Barış Coşkun (23291721)
 
+Drive Linki: https://drive.google.com/drive/folders/1botaqO8Zc2BQyP_QPOsKdVspuexUrHsf?usp=share_link
 ## Proje özeti
 
 - Öğrenci ve personel okul e-postasıyla kayıt olur, fotoğraflı **"Kaybettim" / "Buldum"** ilanı açar, ilanları kategori, bina ve tarihe göre arar.
