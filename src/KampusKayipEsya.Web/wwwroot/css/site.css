@@ -1368,3 +1368,7 @@ html.tema-gecisi::view-transition-new(root) { animation: tema-reveal 640ms cubic
 .office-filter .form-label { margin-bottom: 0.25rem; }
 .staff-panel { margin-top: 0.5rem; padding: 0.9rem 1rem; border: 1px dashed var(--line-strong); border-radius: var(--radius); background: var(--surface); }
 .delivery-table th { font-size: var(--fs-sm); color: var(--muted); font-weight: 600; white-space: nowrap; }
+
+/* Şikâyet bağlantısı (7. hafta): ilan detayında işlemlerin altında, sessiz üçüncül bağlantı */
+.report-link { display: inline-flex; align-items: center; align-self: flex-start; margin-top: 0.25rem; color: var(--muted); text-decoration: none; }
+a.report-link:hover { color: var(--lost-fg); text-decoration: underline; }

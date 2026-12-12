@@ -93,6 +93,11 @@
                                 <div class="sb-nav-link-icon"><i class="bi bi-journal-check" aria-hidden="true"></i></div>
                                 Teslim kayıtları
                             </a>
+                            <a class="nav-link @Aktif("Gorevli", "Reports")" aria-current="@Mevcut("Gorevli", "Reports")" asp-area="Gorevli" asp-controller="Reports" asp-action="Index">
+                                <div class="sb-nav-link-icon"><i class="bi bi-flag" aria-hidden="true"></i></div>
+                                Şikâyetler
+                                @await Component.InvokeAsync("PendingReportCount")
+                            </a>
                         }
                     </div>
                 </div>

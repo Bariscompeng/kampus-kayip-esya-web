@@ -14,6 +14,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<ItemClaim> Claims => Set<ItemClaim>();
     public DbSet<ChatMessage> Messages => Set<ChatMessage>();
     public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<Report> Reports => Set<Report>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -113,6 +114,23 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
                 .HasForeignKey(n => n.UserId).OnDelete(DeleteBehavior.Cascade);
 
             e.HasIndex(n => new { n.UserId, n.CreatedAt });
+        });
+
+        builder.Entity<Report>(e =>
+        {
+            e.Property(r => r.Description).HasMaxLength(Report.AciklamaEnFazla);
+            e.Property(r => r.Reason).HasConversion<string>().HasMaxLength(30);
+            e.Property(r => r.Status).HasConversion<string>().HasMaxLength(20);
+
+            e.HasOne(r => r.Item).WithMany()
+                .HasForeignKey(r => r.ItemId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(r => r.Reporter).WithMany()
+                .HasForeignKey(r => r.ReporterId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(r => r.ReviewedBy).WithMany()
+                .HasForeignKey(r => r.ReviewedById).OnDelete(DeleteBehavior.Restrict);
+
+            e.HasIndex(r => new { r.ItemId, r.ReporterId }).IsUnique();
+            e.HasIndex(r => new { r.Status, r.CreatedAt });
         });
 
         SeedData.Apply(builder);

@@ -13,7 +13,8 @@ using Microsoft.EntityFrameworkCore;
 namespace KampusKayipEsya.Web.Controllers;
 
 [Authorize]
-public class ItemsController(AppDbContext context, IItemService itemService, IPhotoService photoService, IClaimService claimService, UserManager<AppUser> userManager) : Controller
+public class ItemsController(AppDbContext context, IItemService itemService, IPhotoService photoService, IClaimService claimService,
+    IMatchingService matchingService, IReportService reportService, UserManager<AppUser> userManager) : Controller
 {
     private const int ListeSayfaBoyutu = 12;
 
@@ -86,7 +87,12 @@ public class ItemsController(AppDbContext context, IItemService itemService, IPh
                 talebim = await claimService.GetActiveClaimAsync(id, kullaniciId);
         }
 
-        return View(new ItemDetailsViewModel(ilan, sahibiMi, sahibiMi || izleyen.IsStaff, ilan.Owner.ShortName, talebim, talepSayisi));
+        // Benzer ilanlar yalnızca yayındaki ilanda; kapalı ya da onay bekleyen ilan için öneri anlamsız.
+        var eslesmeler = ilan.Status == ItemStatus.Published ? await matchingService.FindMatchesAsync(id) : [];
+        var sikayetEtti = izleyen.UserId is string uid && !sahibiMi && await reportService.HasReportedAsync(id, uid);
+
+        return View(new ItemDetailsViewModel(ilan, sahibiMi, sahibiMi || izleyen.IsStaff, ilan.Owner.ShortName, talebim, talepSayisi,
+            eslesmeler, sikayetEtti));
     }
 
     [HttpGet("/profilim")]

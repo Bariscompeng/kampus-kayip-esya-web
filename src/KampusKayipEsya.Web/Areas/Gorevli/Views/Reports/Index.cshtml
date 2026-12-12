@@ -1,0 +1,108 @@
+@using System.Globalization
+@using KampusKayipEsya.Web.Models.Enums
+@using KampusKayipEsya.Web.ViewModels
+@using KampusKayipEsya.Web.ViewModels.Gorevli
+@model ReportQueueViewModel
+@{
+    ViewData["Title"] = "Şikâyetler";
+    var tr = new CultureInfo("tr-TR");
+    var sayfa = Model.Bekleyenler.Page;
+}
+
+<h1 class="h3 mb-0">Şikâyetler</h1>
+<p class="admin-lede" role="status">
+    @(Model.Bekleyenler.TotalCount == 0 ? "İncelenecek şikâyet yok." : $"{Model.Bekleyenler.TotalCount} şikâyet inceleme bekliyor · en eskisi en üstte")
+</p>
+
+@if (Model.Bekleyenler.Items.Count == 0)
+{
+    <div class="empty-state">
+        <i class="bi bi-flag" aria-hidden="true"></i>
+        <strong>@(sayfa > 1 ? "Bu sayfada şikâyet kalmadı" : "Bekleyen şikâyet yok")</strong>
+        <span>@(sayfa > 1 ? "Önceki sayfalardaki şikâyetler incelenmiş olabilir." : "Kullanıcılar bir ilanı şikâyet ettiğinde burada görünür.")</span>
+        @if (sayfa > 1)
+        {
+            <a class="btn btn-outline-primary" asp-action="Index">İlk sayfaya dön</a>
+        }
+    </div>
+}
+else
+{
+    @foreach (var r in Model.Bekleyenler.Items)
+    {
+        var ilan = r.Item;
+        var kapak = ilan.Photos.OrderBy(p => p.Order).FirstOrDefault();
+        var yayinda = ilan.Status == ItemStatus.Published;
+        <article class="queue-card" aria-labelledby="sikayet-@r.Id">
+            <div class="queue-card-head">
+                <span class="status status-rejected"><i class="bi bi-flag me-1" aria-hidden="true"></i>@r.Reason.ToTurkish()</span>
+                <span class="@ilan.Type.TagClass()">@ilan.Type.ToTurkish()</span>
+                @if (!yayinda)
+                {
+                    <span class="chip">İlan @ilan.Status.ToTurkish().ToLower(tr)</span>
+                }
+                <span class="wait-time"><i class="bi bi-hourglass-split" aria-hidden="true"></i>@ApprovalQueueViewModel.BeklemeSuresi(r.CreatedAt) bekliyor</span>
+            </div>
+            <div class="queue-card-body">
+                <div class="d-flex gap-3">
+                    @if (kapak is not null)
+                    {
+                        <img src="@Url.Content("~/" + kapak.Path)" alt="" width="72" height="72" class="my-item-thumb flex-shrink-0" loading="lazy" />
+                    }
+                    else
+                    {
+                        <span class="my-item-thumb flex-shrink-0" aria-hidden="true"><i class="bi @(ilan.Category.Icon ?? "bi-image")"></i></span>
+                    }
+                    <div style="min-width: 0">
+                        <h2 class="queue-title" id="sikayet-@r.Id">
+                            <a href="/items/@ilan.Id" target="_blank" rel="noopener">@ilan.Title <i class="bi bi-box-arrow-up-right small" aria-hidden="true"></i><span class="visually-hidden"> (yeni sekmede açılır)</span></a>
+                        </h2>
+                        <div class="item-meta mb-2" style="white-space: normal">
+                            <span class="text-nowrap"><i class="bi bi-person" aria-hidden="true"></i> İlan sahibi: @ilan.Owner.FullName</span> ·
+                            <span class="text-nowrap"><i class="bi bi-flag" aria-hidden="true"></i> Şikâyet eden: @r.Reporter.ShortName</span> ·
+                            <span class="text-nowrap"><time datetime="@r.CreatedAt.ToString("o")">@r.CreatedAt.ToLocalTime().ToString("d MMMM yyyy HH:mm", tr)</time></span>
+                        </div>
+                        @if (r.Description is not null)
+                        {
+                            <div class="claim-answer"><span class="claim-answer-label">Açıklama</span>@r.Description</div>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="queue-card-foot">
+                <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#onayPenceresi"
+                        data-baslik="Şikâyeti reddet" data-buton="Evet, reddet" data-renk="btn-primary"
+                        data-mesaj="“@ilan.Title” yayında kalacak; şikâyet edene ilanın kurallara uygun bulunduğu bildirilecek."
+                        data-adres="@Url.Action("Dismiss", new { id = r.Id, page = sayfa })">
+                    <i class="bi bi-x-lg me-2" aria-hidden="true"></i>Şikâyeti reddet
+                </button>
+                @if (yayinda)
+                {
+                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#onayPenceresi"
+                            data-baslik="İlanı yayından kaldır" data-buton="Evet, kaldır" data-renk="btn-danger"
+                            data-mesaj="“@ilan.Title” yayından kaldırılacak (Reddedildi). İlan sahibi ret sebebini görür, düzenleyip yeniden onaya gönderebilir. Bu ilana gelen diğer şikâyetler de kapanır."
+                            data-adres="@Url.Action("TakeDown", new { id = r.Id, page = sayfa })">
+                        <i class="bi bi-eye-slash me-2" aria-hidden="true"></i>İlanı kaldır
+                    </button>
+                }
+            </div>
+        </article>
+    }
+
+    @if (Model.SayfaSayisi > 1)
+    {
+        <nav aria-label="Şikâyet sayfaları" class="d-flex justify-content-between align-items-center">
+            <a class="btn btn-outline-secondary btn-sm @(sayfa <= 1 ? "disabled" : "")" asp-action="Index" asp-route-page="@(sayfa - 1)">
+                <i class="bi bi-chevron-left" aria-hidden="true"></i> Önceki
+            </a>
+            <span class="small text-muted">Sayfa @sayfa / @Model.SayfaSayisi</span>
+            <a class="btn btn-outline-secondary btn-sm @(sayfa >= Model.SayfaSayisi ? "disabled" : "")" asp-action="Index" asp-route-page="@(sayfa + 1)">
+                Sonraki <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            </a>
+        </nav>
+    }
+}
+
+@section Scripts {
+    <partial name="_OnayPenceresi" />
+}

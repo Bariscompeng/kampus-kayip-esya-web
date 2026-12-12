@@ -6,7 +6,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace KampusKayipEsya.Web.Services;
 
-public class ItemService(AppDbContext context, IPhotoService photoService, INotificationService notificationService, IOfficeService officeService) : IItemService
+public class ItemService(AppDbContext context, IPhotoService photoService, INotificationService notificationService, IOfficeService officeService,
+    IMatchingService matchingService) : IItemService
 {
     public async Task<PagedResponse<Item>> SearchAsync(ItemSearchRequest request, CancellationToken cancellationToken = default)
     {
@@ -50,33 +51,6 @@ public class ItemService(AppDbContext context, IPhotoService photoService, INoti
         return item is not null && CanSee(item, viewer) ? item : null;
     }
 
-    public async Task<IReadOnlyList<Item>> GetMatchesAsync(Item item, int take = 10, CancellationToken cancellationToken = default)
-    {
-        var karsiTur = item.Type == ItemType.Lost ? ItemType.Found : ItemType.Lost;
-        var en = item.EventDate.Date.AddDays(-30);
-        var son = item.EventDate.Date.AddDays(30);
-
-        var adaylar = await context.Items
-            .AsNoTracking()
-            .Where(i => i.Status == ItemStatus.Published
-                        && i.Type == karsiTur
-                        && i.CategoryId == item.CategoryId
-                        && i.OwnerId != item.OwnerId
-                        && i.EventDate >= en && i.EventDate <= son)
-            .Include(i => i.Category)
-            .Include(i => i.Location)
-            .Include(i => i.Photos)
-            .AsSplitQuery()
-            .ToListAsync(cancellationToken);
-
-        // Aday sayısı küçük (tek kategori, 60 gün); sıralama bellekte.
-        return adaylar
-            .OrderBy(i => Math.Abs((i.EventDate.Date - item.EventDate.Date).TotalDays))
-            .ThenBy(i => i.LocationId == item.LocationId ? 0 : 1)
-            .ThenByDescending(i => i.CreatedAt)
-            .Take(take)
-            .ToList();
-    }
 
     public async Task<Dictionary<string, string>> ValidateReferencesAsync(int categoryId, int locationId, CancellationToken cancellationToken = default)
     {
@@ -191,6 +165,8 @@ public class ItemService(AppDbContext context, IPhotoService photoService, INoti
             await photoService.SaveAsync(item.Id, photos, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
+        // Büroya kaydedilen eşya onaysız yayına girer; eşleşme bildirimi burada da çalışır.
+        await matchingService.NotifyMatchesAsync(item.Id, cancellationToken);
         return item;
     }
 
@@ -267,6 +243,7 @@ public class ItemService(AppDbContext context, IPhotoService photoService, INoti
 
         await notificationService.CreateAsync(item.OwnerId, NotificationType.ItemApproved,
             $"\"{item.Title}\" ilanınız onaylandı ve yayına alındı.", $"/items/{item.Id}", cancellationToken);
+        await matchingService.NotifyMatchesAsync(item.Id, cancellationToken);
         return ItemChangeResult.Success;
     }
 

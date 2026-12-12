@@ -8,7 +8,7 @@ namespace KampusKayipEsya.Web.Controllers.Api;
 
 [Route("api/items")]
 [Tags("Items")]
-public class ItemsApiController(IItemService itemService) : ApiControllerBase
+public class ItemsApiController(IItemService itemService, IMatchingService matchingService) : ApiControllerBase
 {
     [HttpGet]
     [AllowAnonymous]
@@ -67,8 +67,9 @@ public class ItemsApiController(IItemService itemService) : ApiControllerBase
         var item = await itemService.GetVisibleAsync(id, ItemViewer.From(User), cancellationToken);
         if (item is null) return NotFound();
 
-        var eslesmeler = await itemService.GetMatchesAsync(item, cancellationToken: cancellationToken);
-        return eslesmeler.Select(i => i.ToListDto(PhotoUrl)).ToList();
+        // 6. haftadaki iskeletle aynı yanıt biçimi (ItemListDto dizisi); sıralama artık eşleşme puanına göre.
+        var eslesmeler = await matchingService.FindMatchesAsync(item.Id, cancellationToken: cancellationToken);
+        return eslesmeler.Select(m => m.Item.ToListDto(PhotoUrl)).ToList();
     }
 
     [HttpPost]
