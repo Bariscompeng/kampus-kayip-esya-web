@@ -2,4 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/KampusKayipEsya.Web/KampusKayipEsya.Web.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/KampusKayipEsya.Tests/KampusKayipEsya.Tests.csproj" />
+  </Folder>
 </Solution>

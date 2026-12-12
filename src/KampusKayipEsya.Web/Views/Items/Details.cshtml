@@ -200,6 +200,57 @@
                     <button type="submit" class="btn btn-outline-primary w-100"><i class="bi bi-box-arrow-in-down me-2" aria-hidden="true"></i>Büroya teslim al</button>
                 </form>
             }
+            @if (!Model.IsOwner && ilan.Status == ItemStatus.Published)
+            {
+                @if (Model.HasReported)
+                {
+                    <p class="report-link small mb-0"><i class="bi bi-flag-fill me-1" aria-hidden="true"></i>Bu ilanı şikâyet ettin; görevliler inceliyor.</p>
+                }
+                else
+                {
+                    <a class="report-link small" href="/items/@ilan.Id/sikayet"><i class="bi bi-flag me-1" aria-hidden="true"></i>Bu ilanı şikâyet et</a>
+                }
+            }
         </div>
     </div>
 </div>
+
+@if (Model.Matches is { Count: > 0 } benzerler)
+{
+    <section class="mt-5" aria-labelledby="benzerBaslik">
+        <h2 class="section-title" id="benzerBaslik">Benzer ilanlar <span class="tab-count">@benzerler.Count</span></h2>
+        <p class="text-muted small mb-3">
+            @(ilan.Type == ItemType.Found ? "Bu eşyayı kaybettiğini bildiren kişiler olabilir." : "Bu eşya bulunmuş ve ilanı açılmış olabilir.")
+            Aynı kategorideki, yakın tarihli ve benzer anlatılan ilanlar; en benzeri en üstte.
+        </p>
+        <div class="item-strip">
+            @foreach (var m in benzerler)
+            {
+                var b = m.Item;
+                var kapakB = b.Photos.OrderBy(p => p.Order).FirstOrDefault();
+                <a href="/items/@b.Id" class="item-row">
+                    @if (kapakB is not null)
+                    {
+                        <img src="@Url.Content("~/" + kapakB.Path)" alt="" width="52" height="52" class="item-thumb" loading="lazy" />
+                    }
+                    else
+                    {
+                        <span class="item-thumb @(b.Type == ItemType.Found ? "is-found" : "is-lost")" aria-hidden="true"><span class="placeholder-tag"><i class="bi @(b.Category.Icon ?? "bi-tag")"></i></span></span>
+                    }
+                    <span class="item-row-body">
+                        <span class="item-row-title d-block">@b.Title</span>
+                        <span class="item-meta d-block">
+                            <i class="bi bi-geo-alt" aria-hidden="true"></i>@b.Location.Building · @b.EventDate.ToString("d MMMM", tr)
+                        </span>
+                    </span>
+                    @if (m.Score >= KampusKayipEsya.Web.Services.MatchScorer.BildirimEsigi)
+                    {
+                        <span class="chip flex-shrink-0">Güçlü eşleşme</span>
+                    }
+                    <span class="@b.Type.TagClass() flex-shrink-0 d-none d-sm-inline-flex">@b.Type.ToTurkish()</span>
+                    <i class="bi bi-arrow-right arrow item-row-arrow" aria-hidden="true"></i>
+                </a>
+            }
+        </div>
+    </section>
+}

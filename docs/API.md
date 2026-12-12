@@ -32,7 +32,7 @@ iOS projesi (BLM4587) bu uçları kullanır. Bir uç değişecekse önce diğer 
 | `/api/items/{id}/claims` | POST | Şeyma | 5 | 6. hafta | ✅ |
 | `/api/claims/mine` · `/incoming` | GET | Şeyma | 5 | 6. hafta | ✅ |
 | `/api/claims/{id}/approve` · `/reject` | POST | Şeyma | 5 | 6. hafta | ✅ |
-| `/api/items/{id}/matches` | GET | Şeyma | 6 iskelet (ek) / 7 tam | 6. hafta | ✅ iskelet |
+| `/api/items/{id}/matches` | GET | Şeyma | 6 iskelet (ek) / 7 tam | 6. hafta | ✅ |
 | `/api/claims/{id}/messages` | GET (`?before=&take=`) | Barış | 6 (ek) | 7. hafta | ✅ |
 | `/api/claims/{id}/messages/read` | POST | Barış | 6 (ek) | 7. hafta | ✅ |
 | `/api/notifications` · `/unread-count` | GET | Barış | 6 (ek) | 7. hafta | ✅ |
@@ -61,7 +61,9 @@ Token 24 saat geçerlidir (`Jwt:ExpiresMinutes`); yenileme ucu yok, süresi dolu
 | `DELETE /api/items/{id}` | sahibi / görevli | — | 204 |
 | `GET /api/items/mine` | gerekli | sorgu: `status?, page=1, pageSize=20` (en fazla 50) | 200 liste yanıtı; kullanıcının **tüm durumlardaki** ilanları |
 | `POST /api/items/{id}/photos` | yalnızca sahibi | `multipart/form-data`, alan adı `files` (bir ya da birden çok dosya) | 200 ilan detayı (`photoUrls` güncel) |
-| `GET /api/items/{id}/matches` | isteğe bağlı | — | 200 dizi (liste öğesi), en fazla 10; benzer ilan yoksa `[]` |
+| `GET /api/items/{id}/matches` | isteğe bağlı | — | 200 dizi (liste öğesi), en fazla 5, en benzeri önce; benzer ilan yoksa `[]` |
+
+**Eşleşme (`/matches`, 7. hafta):** aday havuzu karşı tür (`Lost` ↔ `Found`), yayında, aynı kategori, olay tarihi ±14 gün, başka kişinin ilanı. Puan 0–100: aynı bina +35, tarih yakınlığı en çok +25, başlık/açıklama kelime örtüşmesi en çok +40; 30'un altı dönmez. Yanıt biçimi 6. haftadaki iskeletle aynı (liste öğesi dizisi); puan alanı yanıtta yok. Onay bekleyen/görülemeyen ilan için 404. Yeni bildirim türleri: `MatchFound` (bağlantı yeni ilanın `/items/{id}` sayfası), `ReportReviewed`.
 
 - Liste öğesi: `{ id, type, status, title, categoryId, categoryName, categoryIcon, locationId, locationName, eventDate, createdAt, coverPhotoUrl }`.
 - İlan detayı: liste alanları (`coverPhotoUrl` hariç) + `{ description, isAtOffice, ownerName, isOwner, verificationQuestion, rejectionReason, photoUrls }`. `rejectionReason` yalnızca sahibine ve görevliye dolu gelir. `verificationQuestion` sahibine, görevliye ve talep açabilecek giriş yapmış kullanıcıya (yayındaki `Found` ilan) dolu gelir; `rejectionReason` yalnızca `Rejected` ilanda doludur.

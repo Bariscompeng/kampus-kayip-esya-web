@@ -14,6 +14,8 @@ public static class NotificationEnumExtensions
         NotificationType.MessageReceived => "bi-chat-dots",
         NotificationType.ItemDelivered => "bi-box-seam",
         NotificationType.ItemAtOffice => "bi-building",
+        NotificationType.MatchFound => "bi-intersect",
+        NotificationType.ReportReviewed => "bi-flag",
         _ => "bi-bell"
     };
 

@@ -28,6 +28,7 @@ ASP.NET Core MVC (.NET 10) · MS SQL Server · Entity Framework Core (migration)
 │   ├── Models/  ViewModels/  Dtos/
 │   ├── Services/  Hubs/  BackgroundJobs/
 │   └── wwwroot/lib/           istemci kütüphaneleri (LibMan, CDN yok)
+├── tests/KampusKayipEsya.Tests/  xUnit testleri
 ├── docs/                      API.md · KARARLAR.md
 ├── global.json                .NET SDK sürümü
 └── KampusKayipEsya.slnx
@@ -167,6 +168,27 @@ Tarayıcıda http://localhost:5227 açılır; ana sayfada 7 kategori kartı gör
 - **Teslim kayıtları** (`/Gorevli/Office/Deliveries`): büro eşyalarının kime, ne zaman, hangi görevli tarafından teslim edildiği.
 - Büro dışı ilanda ilan sahibi onayladığı talebi **Gelen talepler**'deki **Teslim ettim** düğmesiyle kapatır; aynı teslim kaydı oluşur.
 
+**Benzer ilanlar (eşleşme)**
+
+- Yayındaki her ilanın detay sayfasının altında **Benzer ilanlar**: karşı türde (kayıp ↔ bulundu), aynı kategoride, olay tarihi ±14 gün içindeki yayındaki ilanlar puanlanır; puanı 30 ve üstündekiler en benzeri önce, en fazla 5 tane gösterilir. Puanı 60 ve üstü olanlar "Güçlü eşleşme" etiketi alır.
+- Puan (0–100): aynı bina +35, tarih yakınlığı en çok +25 (aynı gün 25, 14 gün 0), başlık ve açıklamadaki ortak kelimeler en çok +40.
+- Bir ilan yayına girdiğinde (görevli onayı ya da büroya eşya kaydı) puanı 60 ve üstü olan eşleşmelerin sahiplerine bildirim gider.
+- iOS için aynı sonuç: `GET /api/items/{id}/matches`.
+
+**Şikâyet**
+
+- Yayındaki başkasının ilanında detay sayfasındaki **Bu ilanı şikâyet et** (`/items/{id}/sikayet`): sebep (Uygunsuz içerik / Sahte ilan / Spam / Diğer) ve açıklama ("Diğer" için zorunlu, en fazla 500 karakter). Kişi başı ilan başına bir şikâyet.
+- **Şikâyetler** (`/Gorevli/Reports`, görevli ve admin; yan menüde bekleyen sayısı): en eski şikâyet önce. **İlanı kaldır** ilanı "Reddedildi" yapar (ret sebebi: "Şikâyet üzerine kaldırıldı: …"), bu ilana gelen diğer bekleyen şikâyetleri de kapatır; ilan sahibine ve şikâyet edenlere bildirim gider. **Şikâyeti reddet** ilanı yayında bırakır, şikâyet edene bildirir.
+- Şikâyet edenin adı ilan sahibine gösterilmez.
+
+**Testler**
+
+```powershell
+dotnet test
+```
+
+`tests/KampusKayipEsya.Tests` (xUnit): eşleşme puanı kuralları (tür, kategori, tarih yakınlığı, kelime örtüşmesi, Türkçe harf dönüşümü).
+
 **Demo verisi (gösterim için)**
 
 Gösterimden önce 4 demo öğrenci hesabı ve 18 ilan (13 yayında, 3 onay bekleyen, 1 teslim edilmiş, 1 reddedilmiş) yüklenebilir. Normal açılışta yüklenmez; tekrar çalıştırılırsa ikinci kez eklemez.
@@ -204,6 +226,7 @@ dotnet run --launch-profile ag
 | `Claims` | "Bu benim" talepleri: ilan, talep eden, doğrulama cevabı, not, durum, tarihler. İlan silinince talepleri de silinir; aynı kişinin aynı ilana tek açık talebi olabilir |
 | `MessagesAndNotifications` | `Messages` (talep, gönderen, metin 1000, gönderilme ve okunma zamanı; talep silinince mesajları da silinir) ve `Notifications` (kullanıcı, tür, içerik 300, bağlantı, oluşturulma ve okunma zamanı) |
 | `OfficeInventoryAndDelivery` | `Items.OfficeReceivedAt` (büroya alınma zamanı), `Claims.DeliveredAt`, `DeliveredById` (teslim eden), `DeliveryNote` (500); büro envanteri ve teslim kayıtları için indeksler |
+| `Reports` | Şikâyetler: ilan, şikâyet eden, sebep, açıklama (500), durum, inceleyen ve inceleme zamanı; `(ItemId, ReporterId)` benzersiz; ilan silinince şikâyetleri de silinir |
 
 ## Lisanslar
 

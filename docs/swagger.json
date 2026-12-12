@@ -1393,7 +1393,9 @@
           "ClaimRejected",
           "MessageReceived",
           "ItemDelivered",
-          "ItemAtOffice"
+          "ItemAtOffice",
+          "MatchFound",
+          "ReportReviewed"
         ],
         "type": "string"
       },

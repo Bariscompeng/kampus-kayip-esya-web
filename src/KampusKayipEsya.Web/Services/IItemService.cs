@@ -47,10 +47,6 @@ public interface IItemService
 
     Task<ItemChangeResult> RejectAsync(int id, string staffId, string reason, CancellationToken cancellationToken = default);
 
-    // Benzer ilanlar (iskelet): aynı kategoride, karşı türde (Kayıp ↔ Buldum), yayındaki ilanlar;
-    // olay tarihi ±30 gün, en yakın tarih önce. 7. haftada metin benzerliği ve bina eklenecek.
-    Task<IReadOnlyList<Item>> GetMatchesAsync(Item item, int take = 10, CancellationToken cancellationToken = default);
-
     Task<PhotoChangeResult> AddPhotosAsync(int id, IReadOnlyCollection<IFormFile> photos, ItemViewer viewer, CancellationToken cancellationToken = default);
 }
 
