@@ -17,9 +17,10 @@
     @{
         var area = ViewContext.RouteData.Values["area"]?.ToString();
         var controller = ViewContext.RouteData.Values["controller"]?.ToString();
-        bool AktifMi(string a, string c) => area == a && controller == c;
-        string Aktif(string a, string c) => AktifMi(a, c) ? "active" : "";
-        string? Mevcut(string a, string c) => AktifMi(a, c) ? "page" : null;
+        var action = ViewContext.RouteData.Values["action"]?.ToString();
+        bool AktifMi(string a, string c, string? e = null) => area == a && controller == c && (e is null || action == e);
+        string Aktif(string a, string c, string? e = null) => AktifMi(a, c, e) ? "active" : "";
+        string? Mevcut(string a, string c, string? e = null) => AktifMi(a, c, e) ? "page" : null;
         var yonetici = User.IsInRole(Roles.Admin);
     }
     <a class="skip-link" href="#panelIcerik">İçeriğe geç</a>
@@ -79,6 +80,18 @@
                                 <div class="sb-nav-link-icon"><i class="bi bi-clipboard-check" aria-hidden="true"></i></div>
                                 Onay kuyruğu
                                 @await Component.InvokeAsync("PendingItemCount")
+                            </a>
+                            <a class="nav-link @Aktif("Gorevli", "Office", "Index")" aria-current="@Mevcut("Gorevli", "Office", "Index")" asp-area="Gorevli" asp-controller="Office" asp-action="Index">
+                                <div class="sb-nav-link-icon"><i class="bi bi-box-seam" aria-hidden="true"></i></div>
+                                Büro envanteri
+                            </a>
+                            <a class="nav-link @Aktif("Gorevli", "Office", "Register")" aria-current="@Mevcut("Gorevli", "Office", "Register")" asp-area="Gorevli" asp-controller="Office" asp-action="Register">
+                                <div class="sb-nav-link-icon"><i class="bi bi-plus-square" aria-hidden="true"></i></div>
+                                Büroya eşya kaydet
+                            </a>
+                            <a class="nav-link @Aktif("Gorevli", "Office", "Deliveries")" aria-current="@Mevcut("Gorevli", "Office", "Deliveries")" asp-area="Gorevli" asp-controller="Office" asp-action="Deliveries">
+                                <div class="sb-nav-link-icon"><i class="bi bi-journal-check" aria-hidden="true"></i></div>
+                                Teslim kayıtları
                             </a>
                         }
                     </div>

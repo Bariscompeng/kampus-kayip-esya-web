@@ -9,7 +9,8 @@
     const tumu = document.getElementById("tumunuOkunduYap");
     const simgeler = {
         ItemApproved: "bi-check-circle", ItemRejected: "bi-x-circle", ClaimReceived: "bi-inbox",
-        ClaimApproved: "bi-patch-check", ClaimRejected: "bi-x-octagon", MessageReceived: "bi-chat-dots"
+        ClaimApproved: "bi-patch-check", ClaimRejected: "bi-x-octagon", MessageReceived: "bi-chat-dots",
+        ItemDelivered: "bi-box-seam", ItemAtOffice: "bi-building"
     };
     let okunmamis = Number(sayac.textContent === "9+" ? 10 : sayac.textContent) || 0;
 

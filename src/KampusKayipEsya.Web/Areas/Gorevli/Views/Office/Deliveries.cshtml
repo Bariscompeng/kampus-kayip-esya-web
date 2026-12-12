@@ -1,0 +1,70 @@
+@using System.Globalization
+@using KampusKayipEsya.Web.ViewModels.Gorevli
+@model DeliveriesViewModel
+@{
+    ViewData["Title"] = "Teslim kayıtları";
+    var tr = new CultureInfo("tr-TR");
+    var sayfa = Model.Kayitlar.Page;
+}
+
+<h1 class="h3 mb-0">Teslim kayıtları</h1>
+<p class="admin-lede">Büro eşyalarının kime, ne zaman ve hangi görevli tarafından teslim edildiği · en yeni en üstte</p>
+
+@if (Model.Kayitlar.Items.Count == 0)
+{
+    <div class="empty-state">
+        <i class="bi bi-journal-check" aria-hidden="true"></i>
+        <strong>Henüz teslim kaydı yok.</strong>
+        <span>Onaylanmış bir talepte eşyayı teslim ettiğinizde kayıt burada görünür.</span>
+        <a class="btn btn-outline-primary" asp-action="Index">Büro envanterine git</a>
+    </div>
+}
+else
+{
+    <div class="surface table-responsive mb-3">
+        <table class="table align-middle mb-0 delivery-table">
+            <caption class="visually-hidden">Teslim kayıtları</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Teslim tarihi</th>
+                    <th scope="col">Eşya</th>
+                    <th scope="col">Teslim alan</th>
+                    <th scope="col">Teslim eden</th>
+                    <th scope="col">Not</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var k in Model.Kayitlar.Items)
+                {
+                    <tr>
+                        <td class="text-nowrap"><time datetime="@k.DeliveredAt!.Value.ToString("o")">@k.DeliveredAt.Value.ToLocalTime().ToString("d MMM yyyy HH:mm", tr)</time></td>
+                        <td>
+                            <a href="/items/@k.ItemId">@k.Item.Title</a>
+                            <div class="small text-muted"><i class="bi @(k.Item.Category.Icon ?? "bi-tag") me-1" aria-hidden="true"></i>@k.Item.Category.Name · #@k.ItemId</div>
+                        </td>
+                        <td>
+                            @k.Claimant.FullName
+                            <div class="small text-muted">@(k.Claimant.StudentNo is null ? "Öğrenci no yok" : "No: " + k.Claimant.StudentNo)</div>
+                        </td>
+                        <td>@(k.DeliveredBy?.ShortName ?? "—")</td>
+                        <td class="small">@(k.DeliveryNote ?? "—")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.SayfaSayisi > 1)
+    {
+        <nav aria-label="Teslim kaydı sayfaları">
+            <ul class="pagination pagination-sm justify-content-center flex-wrap">
+                @for (var s = 1; s <= Model.SayfaSayisi; s++)
+                {
+                    <li class="page-item @(s == sayfa ? "active" : "")">
+                        <a class="page-link" asp-action="Deliveries" asp-route-page="@s" aria-current="@(s == sayfa ? "page" : null)">@s</a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    }
+}

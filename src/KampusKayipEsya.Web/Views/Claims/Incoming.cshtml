@@ -56,7 +56,7 @@ else
                             }
                         </a>
                         <div class="my-item-body">
-                            <span class="@talep.Status.BadgeClass()">@talep.Status.ToTurkish()</span>
+                            <span class="@talep.BadgeClass()">@talep.Label()</span>
                             <a href="/items/@ilan.Id" class="my-item-title">@ilan.Title</a>
                             <div class="item-meta">
                                 <i class="bi bi-person" aria-hidden="true"></i>@talep.Claimant.ShortName
@@ -80,6 +80,19 @@ else
                         {
                             <div class="my-item-actions">
                                 <a class="btn btn-sm btn-outline-primary" href="/claims/@talep.Id/chat"><i class="bi bi-chat-dots me-1" aria-hidden="true"></i>Mesajlaş</a>
+                                @if (talep.DeliveredAt is null && ilan.IsAtOffice)
+                                {
+                                    <a class="btn btn-sm btn-success" href="/Gorevli/Office/Deliver/@talep.Id"><i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>Teslim et</a>
+                                }
+                                else if (talep.DeliveredAt is null)
+                                {
+                                    <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#onayPenceresi"
+                                            data-baslik="Teslim edildi olarak kapat" data-buton="Evet, teslim ettim" data-renk="btn-success"
+                                            data-mesaj="“@ilan.Title” eşyasını @talep.Claimant.ShortName adlı kişiye teslim ettiysen onayla. İlan kapanır ve teslim kaydı oluşur."
+                                            data-adres="@Url.Action("Resolve", "Items", new { id = ilan.Id })">
+                                        <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>Teslim ettim
+                                    </button>
+                                }
                             </div>
                         }
                         @if (talep.Status == ClaimStatus.Pending)

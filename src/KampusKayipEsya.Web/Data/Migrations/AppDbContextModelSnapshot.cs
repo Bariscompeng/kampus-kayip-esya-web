@@ -241,6 +241,9 @@ namespace KampusKayipEsya.Web.Data.Migrations
                     b.Property<int>("LocationId")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("OfficeReceivedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("OwnerId")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
@@ -278,6 +281,8 @@ namespace KampusKayipEsya.Web.Data.Migrations
 
                     b.HasIndex("OwnerId");
 
+                    b.HasIndex("IsAtOffice", "Status");
+
                     b.HasIndex("Status", "Type", "EventDate");
 
                     b.ToTable("Items");
@@ -301,6 +306,16 @@ namespace KampusKayipEsya.Web.Data.Migrations
                     b.Property<DateTime?>("DecidedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("DeliveredAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DeliveredById")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("DeliveryNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<int>("ItemId")
                         .HasColumnType("int");
 
@@ -319,6 +334,10 @@ namespace KampusKayipEsya.Web.Data.Migrations
                         .HasColumnType("nvarchar(300)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DeliveredAt");
+
+                    b.HasIndex("DeliveredById");
 
                     b.HasIndex("ClaimantId", "CreatedAt");
 
@@ -665,6 +684,11 @@ namespace KampusKayipEsya.Web.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("KampusKayipEsya.Web.Models.AppUser", "DeliveredBy")
+                        .WithMany()
+                        .HasForeignKey("DeliveredById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("KampusKayipEsya.Web.Models.Item", "Item")
                         .WithMany("Claims")
                         .HasForeignKey("ItemId")
@@ -672,6 +696,8 @@ namespace KampusKayipEsya.Web.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Claimant");
+
+                    b.Navigation("DeliveredBy");
 
                     b.Navigation("Item");
                 });

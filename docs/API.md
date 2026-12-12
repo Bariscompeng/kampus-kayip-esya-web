@@ -82,7 +82,7 @@ Token 24 saat geçerlidir (`Jwt:ExpiresMinutes`); yenileme ucu yok, süresi dolu
 | `POST /api/claims/{id}/approve` | karar yetkisi | — | 200 talep, `Approved` |
 | `POST /api/claims/{id}/reject` | karar yetkisi | — | 200 talep, `Rejected` |
 
-- Talep: `{ id, status, itemId, itemTitle, itemStatus, itemCoverPhotoUrl, verificationQuestion, verificationAnswer, message, claimantName, isMine, canDecide, createdAt, decidedAt }`. `claimantName` kısaltılmış addır (ör. "Mehmet K."); e-posta ve kullanıcı Id'si dönmez.
+- Talep: `{ id, status, itemId, itemTitle, itemStatus, itemCoverPhotoUrl, verificationQuestion, verificationAnswer, message, claimantName, isMine, canDecide, createdAt, decidedAt, deliveredAt }`. `deliveredAt` teslim kaydı yapılınca dolar (talep `Approved` kalır, ilan `Resolved` olur); iOS bunu "Teslim edildi" olarak gösterir. `claimantName` kısaltılmış addır (ör. "Mehmet K."); e-posta ve kullanıcı Id'si dönmez.
 - `ClaimStatus` = `Pending`, `Approved`, `Rejected`, `Cancelled` (geri çekildi).
 - Talep yalnızca yayındaki `Found` ilana açılır; `verificationAnswer` 2–300, `message` en fazla 500 karakter.
 - **Karar yetkisi:** ilan bürodaysa (`isAtOffice`) görevli/admin, değilse ilan sahibi. Görevlinin `incoming` listesinde büro ilanlarının talepleri de vardır. `canDecide` alanı bu kuralı ve talebin `Pending` olmasını yansıtır.
@@ -110,7 +110,7 @@ Token 24 saat geçerlidir (`Jwt:ExpiresMinutes`); yenileme ucu yok, süresi dolu
 | `POST /api/notifications/read-all` | gerekli | — | 204 |
 
 - Bildirim: `{ id, type, content, linkUrl, createdAt, isRead }`.
-- `NotificationType` = `ItemApproved`, `ItemRejected`, `ClaimReceived`, `ClaimApproved`, `ClaimRejected`, `MessageReceived`.
+- `NotificationType` = `ItemApproved`, `ItemRejected`, `ClaimReceived`, `ClaimApproved`, `ClaimRejected`, `MessageReceived`, `ItemDelivered` (eşya teslim edildi), `ItemAtOffice` (eşya büroya alındı).
 - `linkUrl` sitedeki göreli adres (`/items/{id}`, `/gelen-talepler`, `/taleplerim`, `/claims/{id}/chat`); iOS bunu kendi ekranına eşler.
 - Aynı sohbetten art arda gelen mesajlar tek okunmamış `MessageReceived` bildiriminde toplanır (içerik ve zaman güncellenir).
 

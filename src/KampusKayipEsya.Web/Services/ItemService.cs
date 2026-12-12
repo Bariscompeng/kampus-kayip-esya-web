@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace KampusKayipEsya.Web.Services;
 
-public class ItemService(AppDbContext context, IPhotoService photoService, INotificationService notificationService) : IItemService
+public class ItemService(AppDbContext context, IPhotoService photoService, INotificationService notificationService, IOfficeService officeService) : IItemService
 {
     public async Task<PagedResponse<Item>> SearchAsync(ItemSearchRequest request, CancellationToken cancellationToken = default)
     {
@@ -166,6 +166,47 @@ public class ItemService(AppDbContext context, IPhotoService photoService, INoti
 
         item.Status = ItemStatus.Resolved;
         await context.SaveChangesAsync(cancellationToken);
+        await officeService.CloseClaimsOfResolvedItemAsync(item.Id, viewer.UserId!, cancellationToken);
+        return ItemChangeResult.Success;
+    }
+
+    public async Task<Item> CreateAtOfficeAsync(ItemInput input, string staffId, IReadOnlyCollection<IFormFile>? photos = null, CancellationToken cancellationToken = default)
+    {
+        var simdi = DateTime.UtcNow;
+        var item = new Item
+        {
+            OwnerId = staffId,
+            Status = ItemStatus.Published,
+            IsAtOffice = true,
+            OfficeReceivedAt = simdi,
+            ApprovedById = staffId,
+            ApprovedAt = simdi
+        };
+        Apply(item, input with { Type = ItemType.Found });
+
+        await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+        context.Items.Add(item);
+        await context.SaveChangesAsync(cancellationToken);
+        if (photos is { Count: > 0 })
+            await photoService.SaveAsync(item.Id, photos, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+
+        return item;
+    }
+
+    public async Task<ItemChangeResult> ReceiveAtOfficeAsync(int id, string staffId, CancellationToken cancellationToken = default)
+    {
+        var item = await context.Items.FirstOrDefaultAsync(i => i.Id == id, cancellationToken);
+        if (item is null) return ItemChangeResult.NotFound;
+        if (item.IsAtOffice || item.Type != ItemType.Found || item.Status != ItemStatus.Published) return ItemChangeResult.Conflict;
+
+        item.IsAtOffice = true;
+        item.OfficeReceivedAt = DateTime.UtcNow;
+        await context.SaveChangesAsync(cancellationToken);
+
+        if (item.OwnerId != staffId)
+            await notificationService.CreateAsync(item.OwnerId, NotificationType.ItemAtOffice,
+                $"\"{item.Title}\" kayıp eşya bürosuna teslim alındı; talepleri artık büro yönetecek. Teşekkürler!", $"/items/{item.Id}", cancellationToken);
         return ItemChangeResult.Success;
     }
 

@@ -1,0 +1,32 @@
+@model KampusKayipEsya.Web.ViewModels.ItemCreateViewModel
+@{
+    ViewData["Title"] = "Büroya eşya kaydet";
+    ViewData["TurSabit"] = true;
+}
+
+<a class="back-link mb-3" asp-action="Index"><i class="bi bi-arrow-left arrow-back" aria-hidden="true"></i>Büro envanterine dön</a>
+
+<div class="row">
+    <div class="col-12 col-xl-9">
+        <h1 class="h3 mb-0">Büroya eşya kaydet</h1>
+        <p class="admin-lede">Büroya getirilen bulunmuş eşya için ilan açılır; görevli kaydettiği için onay beklemeden yayına çıkar. Talepler bu panelden yönetilir.</p>
+
+        <form asp-action="Register" method="post" enctype="multipart/form-data" class="form-card">
+            <partial name="~/Views/Items/_ItemFields.cshtml" model="Model" view-data="ViewData" />
+
+            <div class="mb-4">
+                <label asp-for="Photos" class="form-label"></label>
+                <input asp-for="Photos" type="file" class="form-control" multiple accept=".jpg,.jpeg,.png,image/jpeg,image/png" data-sinir="5" aria-describedby="fotoYardim" />
+                <div id="fotoYardim" class="form-text">Eşyanın fotoğrafı sahibinin tanımasını kolaylaştırır. En fazla 5 fotoğraf, her biri en fazla 5&nbsp;MB (JPG/PNG).</div>
+                <span asp-validation-for="Photos" class="text-danger small"></span>
+                <div id="fotoOnizleme" class="photo-preview" aria-live="polite"></div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg w-100"><i class="bi bi-box-seam me-2" aria-hidden="true"></i>Envantere kaydet ve yayınla</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="~/Views/Items/_ItemFormScripts.cshtml" />
+}

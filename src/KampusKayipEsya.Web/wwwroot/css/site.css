@@ -568,6 +568,7 @@ html { scrollbar-color: var(--line-strong) transparent; }
 .status-published { background: var(--found-tint); color: var(--found-fg); }
 .status-rejected { background: var(--lost-tint); color: var(--lost-fg); }
 .status-closed { background: var(--neutral-tint); color: var(--muted); }
+.status-delivered { background: var(--neutral-tint); color: var(--found-fg); }
 .status-lg { font-size: var(--fs-sm); min-height: 1.9rem; }
 
 .count-pill {
@@ -1362,3 +1363,8 @@ html.tema-gecisi::view-transition-new(root) { animation: tema-reveal 640ms cubic
   .site-nav .nav-link.notif-bell { min-width: 2.5rem; padding-inline: 0.5rem !important; }
   .site-nav .navbar-toggler { padding-inline: 0.5rem; }
 }
+
+.office-claims { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; margin-top: 0.45rem; }
+.office-filter .form-label { margin-bottom: 0.25rem; }
+.staff-panel { margin-top: 0.5rem; padding: 0.9rem 1rem; border: 1px dashed var(--line-strong); border-radius: var(--radius); background: var(--surface); }
+.delivery-table th { font-size: var(--fs-sm); color: var(--muted); font-weight: 600; white-space: nowrap; }

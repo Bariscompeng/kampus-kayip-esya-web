@@ -3,6 +3,12 @@
 
 <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
 
+@if (ViewData["TurSabit"] is true)
+{
+    <input type="hidden" name="Type" value="@ItemType.Found" id="turSabit" />
+}
+else
+{
 <fieldset class="mb-4">
     <legend class="form-label fs-6">@Html.DisplayNameFor(m => m.Type)</legend>
     <div class="btn-group w-100" role="group">
@@ -13,6 +19,7 @@
     </div>
     <span asp-validation-for="Type" class="text-danger small"></span>
 </fieldset>
+}
 
 <div class="mb-3">
     <label asp-for="Title" class="form-label"></label>

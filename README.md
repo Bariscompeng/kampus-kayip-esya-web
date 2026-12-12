@@ -158,6 +158,15 @@ Tarayıcıda http://localhost:5227 açılır; ana sayfada 7 kategori kartı gör
 - Aynı sohbetten art arda gelen mesajlar tek bildirimde toplanır; açık sohbete gelen mesaj bildirim oluşturmaz, doğrudan okunur.
 - Mesaj ve bildirim API uçları: `docs/API.md` → Mesaj uçları, Bildirim uçları, SignalR hub.
 
+**Kayıp eşya bürosu (görevli paneli)**
+
+- **Büro envanteri** (`/Gorevli/Office`): büroda duran ve sahibini bekleyen eşyalar; en uzun bekleyen en üstte, "kaç gündür büroda" bilgisiyle. Özet kutuları: büroda bekleyen, talep bekleyen, teslime hazır, son 30 günde teslim. Arama, kategori ve durum (talep bekleyen / teslime hazır / talep yok) filtresi.
+- **Büroya eşya kaydet** (`/Gorevli/Office/Register`): büroya getirilen eşya için "Buldum" ilanı açılır; görevli kaydettiği için onay beklemeden yayına çıkar. Doğrulama sorusu ve fotoğraf kuralları ilan formuyla aynı.
+- **Büroya teslim al**: öğrencinin açtığı yayındaki "Buldum" ilanında görevli detay sayfasından eşyayı büroya alır; talepleri artık büro yönetir, ilanı açana bildirim gider.
+- **Teslim kaydı** (`/Gorevli/Office/Deliver/{talepId}`): onaylı talepte görevli teslim alacak kişinin tam adını ve öğrenci numarasını görür, kimliği kontrol ettiğini işaretler, isteğe bağlı not yazar. Kayıtla talebe teslim zamanı ve teslim eden görevli yazılır, ilan "Teslim edildi" olur, bu ilana gelen diğer bekleyen talepler reddedilir; ilgililere bildirim gider.
+- **Teslim kayıtları** (`/Gorevli/Office/Deliveries`): büro eşyalarının kime, ne zaman, hangi görevli tarafından teslim edildiği.
+- Büro dışı ilanda ilan sahibi onayladığı talebi **Gelen talepler**'deki **Teslim ettim** düğmesiyle kapatır; aynı teslim kaydı oluşur.
+
 **Demo verisi (gösterim için)**
 
 Gösterimden önce 4 demo öğrenci hesabı ve 18 ilan (13 yayında, 3 onay bekleyen, 1 teslim edilmiş, 1 reddedilmiş) yüklenebilir. Normal açılışta yüklenmez; tekrar çalıştırılırsa ikinci kez eklemez.
@@ -194,6 +203,7 @@ dotnet run --launch-profile ag
 | `ItemRejectionReason` | `Items.RejectionReason`: görevlinin ret sebebi (en fazla 500 karakter) |
 | `Claims` | "Bu benim" talepleri: ilan, talep eden, doğrulama cevabı, not, durum, tarihler. İlan silinince talepleri de silinir; aynı kişinin aynı ilana tek açık talebi olabilir |
 | `MessagesAndNotifications` | `Messages` (talep, gönderen, metin 1000, gönderilme ve okunma zamanı; talep silinince mesajları da silinir) ve `Notifications` (kullanıcı, tür, içerik 300, bağlantı, oluşturulma ve okunma zamanı) |
+| `OfficeInventoryAndDelivery` | `Items.OfficeReceivedAt` (büroya alınma zamanı), `Claims.DeliveredAt`, `DeliveredById` (teslim eden), `DeliveryNote` (500); büro envanteri ve teslim kayıtları için indeksler |
 
 ## Lisanslar
 
