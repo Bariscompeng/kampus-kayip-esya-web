@@ -48,7 +48,7 @@ else
                 }
                 <div class="my-item-body">
                     <div class="d-flex flex-wrap align-items-center gap-2">
-                        <span class="@talep.Status.BadgeClass()">@talep.Status.ToTurkish()</span>
+                        <span class="@talep.BadgeClass()">@talep.Label()</span>
                         @if (!acik)
                         {
                             <span class="chip">İlan @ilan.Status.ToTurkish().ToLower(tr)</span>

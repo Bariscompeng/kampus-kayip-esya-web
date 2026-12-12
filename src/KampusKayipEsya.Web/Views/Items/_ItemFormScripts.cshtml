@@ -21,7 +21,8 @@
         const alan = document.getElementById("dogrulamaAlani");
         const turlar = document.querySelectorAll("input[name='Type']");
         const guncelle = () => {
-            const bulundu = document.getElementById("turBulundu").checked;
+            const sabit = document.getElementById("turSabit");
+            const bulundu = sabit ? sabit.value === "Found" : document.getElementById("turBulundu").checked;
             alan.classList.toggle("d-none", !bulundu);
         };
         turlar.forEach(t => t.addEventListener("change", guncelle));

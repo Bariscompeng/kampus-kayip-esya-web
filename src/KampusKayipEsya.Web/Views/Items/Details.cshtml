@@ -92,8 +92,16 @@
             <dd>@ilan.Location.Building@(ilan.Location.FloorOrRoom is null ? "" : ", " + ilan.Location.FloorOrRoom)</dd>
             <dt><i class="bi bi-calendar-event" aria-hidden="true"></i>@(bulundu ? "Bulunma" : "Kaybolma") tarihi</dt>
             <dd><time datetime="@ilan.EventDate.ToString("yyyy-MM-dd")">@ilan.EventDate.ToString("d MMMM yyyy", tr)</time></dd>
-            <dt><i class="bi bi-person" aria-hidden="true"></i>İlanı açan</dt>
-            <dd>@Model.OwnerShortName</dd>
+            @if (ilan.IsAtOffice)
+            {
+                <dt><i class="bi bi-building" aria-hidden="true"></i>Şu an</dt>
+                <dd>Kayıp eşya bürosunda</dd>
+            }
+            else
+            {
+                <dt><i class="bi bi-person" aria-hidden="true"></i>İlanı açan</dt>
+                <dd>@Model.OwnerShortName</dd>
+            }
             <dt><i class="bi bi-clock" aria-hidden="true"></i>İlan tarihi</dt>
             <dd>@ilan.CreatedAt.ToLocalTime().ToString("d MMMM yyyy HH:mm", tr)</dd>
         </dl>
@@ -183,6 +191,14 @@
                 <a class="btn btn-outline-primary" asp-action="Index" asp-route-categoryId="@ilan.CategoryId">
                     Benzer ilanlara bak<i class="bi bi-arrow-right ms-2 arrow" aria-hidden="true"></i>
                 </a>
+            }
+            @if ((User.IsInRole(Roles.Gorevli) || User.IsInRole(Roles.Admin)) && bulundu && ilan.Status == ItemStatus.Published && !ilan.IsAtOffice)
+            {
+                <form method="post" action="/Gorevli/Office/Receive/@ilan.Id" class="staff-panel">
+                    @Html.AntiForgeryToken()
+                    <p class="small mb-2"><i class="bi bi-building me-1" aria-hidden="true"></i>Eşya büroya getirildiyse büroya teslim alın; talepleri artık büro yönetir ve envantere eklenir.</p>
+                    <button type="submit" class="btn btn-outline-primary w-100"><i class="bi bi-box-arrow-in-down me-2" aria-hidden="true"></i>Büroya teslim al</button>
+                </form>
             }
         </div>
     </div>

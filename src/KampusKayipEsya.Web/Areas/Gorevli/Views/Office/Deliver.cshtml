@@ -1,0 +1,73 @@
+@using System.Globalization
+@using KampusKayipEsya.Web.ViewModels.Gorevli
+@model DeliveryFormViewModel
+@{
+    ViewData["Title"] = "Teslim kaydı";
+    var talep = Model.Claim;
+    var ilan = talep.Item;
+    var tr = new CultureInfo("tr-TR");
+    var kapak = ilan.Photos.OrderBy(p => p.Order).FirstOrDefault();
+}
+
+<a class="back-link mb-3" asp-action="Index"><i class="bi bi-arrow-left arrow-back" aria-hidden="true"></i>Büro envanterine dön</a>
+
+<div class="row">
+    <div class="col-12 col-xl-9">
+        <h1 class="h3 mb-0">Teslim kaydı</h1>
+        <p class="admin-lede">Eşyayı vermeden önce teslim alan kişinin kimliğini kontrol edin. Kayıttan sonra ilan "Teslim edildi" olarak kapanır, bu ilana gelen diğer bekleyen talepler reddedilir.</p>
+
+        <div class="surface mb-3">
+            <div class="my-item">
+                @if (kapak is not null)
+                {
+                    <img src="@Url.Content("~/" + kapak.Path)" alt="" width="80" height="80" class="my-item-thumb" />
+                }
+                else
+                {
+                    <span class="my-item-thumb" aria-hidden="true"><i class="bi @(ilan.Category.Icon ?? "bi-box-seam")"></i></span>
+                }
+                <div class="my-item-body">
+                    <span class="chip"><i class="bi @(ilan.Category.Icon ?? "bi-tag")" aria-hidden="true"></i>@ilan.Category.Name</span>
+                    <a href="/items/@ilan.Id" class="my-item-title">@ilan.Title</a>
+                    <div class="item-meta">#@ilan.Id · <i class="bi bi-geo-alt" aria-hidden="true"></i>@ilan.Location.Building · @ilan.EventDate.ToString("d MMM yyyy", tr)</div>
+                </div>
+            </div>
+        </div>
+
+        <section class="surface p-3 p-sm-4 mb-3" aria-labelledby="teslimAlan">
+            <h2 id="teslimAlan" class="h6 mb-3"><i class="bi bi-person-vcard me-1" aria-hidden="true"></i>Teslim alacak kişi</h2>
+            <dl class="fact-list mb-3">
+                <dt>Ad soyad</dt>
+                <dd>@talep.Claimant.FullName</dd>
+                <dt>Öğrenci no</dt>
+                <dd>@(talep.Claimant.StudentNo ?? "Girilmemiş")</dd>
+                <dt>Talep onayı</dt>
+                <dd>@(talep.DecidedAt?.ToLocalTime().ToString("d MMMM yyyy HH:mm", tr) ?? "—")</dd>
+            </dl>
+            @if (ilan.VerificationQuestion is not null)
+            {
+                <div class="claim-question"><i class="bi bi-shield-lock me-1" aria-hidden="true"></i>@ilan.VerificationQuestion</div>
+            }
+            <div class="claim-answer"><span class="claim-answer-label">Cevabı</span>@talep.VerificationAnswer</div>
+        </section>
+
+        <form asp-action="Deliver" asp-route-id="@Model.ClaimId" method="post" class="form-card">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <input type="hidden" asp-for="ClaimId" />
+
+            <div class="form-check mb-3">
+                <input class="form-check-input" asp-for="IdentityChecked" />
+                <label class="form-check-label" asp-for="IdentityChecked"></label>
+                <div><span asp-validation-for="IdentityChecked" class="text-danger small"></span></div>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Note" class="form-label"></label>
+                <textarea asp-for="Note" class="form-control" rows="2" maxlength="500" placeholder="ör. Öğrenci kartı görüldü; eşya eksiksiz teslim edildi."></textarea>
+                <span asp-validation-for="Note" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-success btn-lg w-100"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Teslim edildi olarak kaydet</button>
+        </form>
+    </div>
+</div>
