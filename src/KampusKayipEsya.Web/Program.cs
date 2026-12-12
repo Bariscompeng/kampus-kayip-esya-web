@@ -66,6 +66,7 @@ builder.Services.AddSingleton<IEmailDomainValidator>(new EmailDomainValidator(
 builder.Services.AddScoped<IPhotoService, PhotoService>();
 builder.Services.AddScoped<IItemService, ItemService>();
 builder.Services.AddScoped<IClaimService, ClaimService>();
+builder.Services.AddScoped<IOfficeService, OfficeService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IMessageService, MessageService>();
 builder.Services.AddSignalR()

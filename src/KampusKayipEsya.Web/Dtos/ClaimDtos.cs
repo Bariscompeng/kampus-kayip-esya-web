@@ -42,7 +42,8 @@ public record ClaimDto(
     bool IsMine,
     bool CanDecide,
     DateTime CreatedAt,
-    DateTime? DecidedAt);
+    DateTime? DecidedAt,
+    DateTime? DeliveredAt);
 
 public static class ClaimDtoMapper
 {
@@ -60,5 +61,6 @@ public static class ClaimDtoMapper
         claim.ClaimantId == viewer.UserId,
         claim.Status == ClaimStatus.Pending && viewer.CanDecideClaimsOn(claim.Item),
         DateTime.SpecifyKind(claim.CreatedAt, DateTimeKind.Utc),
-        claim.DecidedAt is DateTime karar ? DateTime.SpecifyKind(karar, DateTimeKind.Utc) : null);
+        claim.DecidedAt is DateTime karar ? DateTime.SpecifyKind(karar, DateTimeKind.Utc) : null,
+        claim.DeliveredAt is DateTime teslim ? DateTime.SpecifyKind(teslim, DateTimeKind.Utc) : null);
 }

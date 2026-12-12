@@ -33,6 +33,10 @@ public interface IItemService
 
     Task<ItemChangeResult> MarkResolvedAsync(int id, ItemViewer viewer, CancellationToken cancellationToken = default);
 
+    Task<Item> CreateAtOfficeAsync(ItemInput input, string staffId, IReadOnlyCollection<IFormFile>? photos = null, CancellationToken cancellationToken = default);
+
+    Task<ItemChangeResult> ReceiveAtOfficeAsync(int id, string staffId, CancellationToken cancellationToken = default);
+
     // Görevli onay kuyruğu: en eski bekleyen ilan önce.
     Task<PagedResponse<Item>> GetPendingAsync(int page, int pageSize, CancellationToken cancellationToken = default);
 

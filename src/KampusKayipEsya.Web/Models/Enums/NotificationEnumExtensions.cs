@@ -12,6 +12,8 @@ public static class NotificationEnumExtensions
         NotificationType.ClaimApproved => "bi-patch-check",
         NotificationType.ClaimRejected => "bi-x-octagon",
         NotificationType.MessageReceived => "bi-chat-dots",
+        NotificationType.ItemDelivered => "bi-box-seam",
+        NotificationType.ItemAtOffice => "bi-building",
         _ => "bi-bell"
     };
 
