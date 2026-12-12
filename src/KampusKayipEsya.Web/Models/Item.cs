@@ -12,6 +12,7 @@ public class Item
     public ItemStatus Status { get; set; } = ItemStatus.Pending;
     public string? VerificationQuestion { get; set; }
     public bool IsAtOffice { get; set; }
+    public DateTime? OfficeReceivedAt { get; set; }
 
     public int CategoryId { get; set; }
     public Category Category { get; set; } = null!;

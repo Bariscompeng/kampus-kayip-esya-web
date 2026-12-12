@@ -8,5 +8,7 @@ public enum NotificationType
     ClaimReceived = 2,
     ClaimApproved = 3,
     ClaimRejected = 4,
-    MessageReceived = 5
+    MessageReceived = 5,
+    ItemDelivered = 6,
+    ItemAtOffice = 7
 }

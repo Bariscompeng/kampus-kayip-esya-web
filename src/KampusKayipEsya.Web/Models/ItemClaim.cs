@@ -18,4 +18,9 @@ public class ItemClaim
     public ClaimStatus Status { get; set; } = ClaimStatus.Pending;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? DecidedAt { get; set; }
+
+    public DateTime? DeliveredAt { get; set; }
+    public string? DeliveredById { get; set; }
+    public AppUser? DeliveredBy { get; set; }
+    public string? DeliveryNote { get; set; }
 }

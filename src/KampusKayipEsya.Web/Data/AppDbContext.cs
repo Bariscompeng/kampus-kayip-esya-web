@@ -58,6 +58,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
                 .HasForeignKey(i => i.ApprovedById).OnDelete(DeleteBehavior.Restrict);
 
             e.HasIndex(i => new { i.Status, i.Type, i.EventDate });
+            e.HasIndex(i => new { i.IsAtOffice, i.Status });
         });
 
         builder.Entity<ItemPhoto>(e =>
@@ -83,6 +84,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
                 .IsUnique()
                 .HasFilter("[Status] <> 'Cancelled'");
             e.HasIndex(c => new { c.ClaimantId, c.CreatedAt });
+
+            e.Property(c => c.DeliveryNote).HasMaxLength(500);
+            e.HasOne(c => c.DeliveredBy).WithMany()
+                .HasForeignKey(c => c.DeliveredById).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(c => c.DeliveredAt);
         });
 
         builder.Entity<ChatMessage>(e =>
