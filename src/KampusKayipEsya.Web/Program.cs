@@ -1,3 +1,4 @@
+using KampusKayipEsya.Web.BackgroundJobs;
 using KampusKayipEsya.Web.Controllers.Api;
 using KampusKayipEsya.Web.Data;
 using KampusKayipEsya.Web.Hubs;
@@ -71,6 +72,20 @@ builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IMessageService, MessageService>();
 builder.Services.AddScoped<IMatchingService, MatchingService>();
 builder.Services.AddScoped<IReportService, ReportService>();
+
+var emailOptions = builder.Configuration.GetSection("Email").Get<EmailOptions>() ?? new EmailOptions();
+builder.Services.AddSingleton(emailOptions);
+builder.Services.AddSingleton<IEmailQueue, EmailQueue>();
+builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
+builder.Services.AddHostedService<EmailWorker>();
+
+var archiveOptions = builder.Configuration.GetSection("Archive").Get<ArchiveOptions>() ?? new ArchiveOptions();
+if (archiveOptions.Days < 1 || archiveOptions.IntervalHours < 1)
+    throw new InvalidOperationException("'Archive:Days' ve 'Archive:IntervalHours' en az 1 olmalı.");
+builder.Services.AddSingleton(archiveOptions);
+builder.Services.AddScoped<IArchiveService, ArchiveService>();
+builder.Services.AddHostedService<ArchiveWorker>();
+
 builder.Services.AddSignalR()
     .AddJsonProtocol(options => options.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 

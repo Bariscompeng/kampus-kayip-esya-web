@@ -1,0 +1,81 @@
+@using System.Globalization
+@using KampusKayipEsya.Web.Models.Enums
+@model ArchiveViewModel
+@{
+    ViewData["Title"] = "Arşivleme";
+    var tr = new CultureInfo("tr-TR");
+}
+
+<h1 class="h3 mb-0">Arşivleme</h1>
+<p class="admin-lede">
+    Yayına girişinin üzerinden @Model.VarsayilanGun gün geçen, yanıt bekleyen ya da onaylı talebi olmayan ilanlar her @Model.AralikSaat saatte bir
+    kendiliğinden arşivlenir. Bürodaki eşyalar arşivlenmez.
+</p>
+
+<form method="get" asp-action="Index" class="d-flex flex-wrap align-items-end gap-2 mb-4">
+    <div>
+        <label for="gun" class="form-label">Kaç günden eski ilanlar?</label>
+        <input type="number" class="form-control" id="gun" name="gun" value="@Model.Gun" required
+               min="@ArchiveViewModel.GunEnAz" max="@ArchiveViewModel.GunEnFazla" style="max-width: 12rem" aria-describedby="gunYardim" />
+    </div>
+    <button type="submit" class="btn btn-outline-primary"><i class="bi bi-search me-2" aria-hidden="true"></i>Önizle</button>
+    <div id="gunYardim" class="form-text w-100">Yalnızca bu sayfadaki çalıştırma için; otomatik arşivleme @Model.VarsayilanGun gün kullanır.</div>
+</form>
+
+@if (Model.Toplam == 0)
+{
+    <div class="empty-state">
+        <i class="bi bi-archive" aria-hidden="true"></i>
+        <strong>Arşivlenecek ilan yok</strong>
+        <span>@Model.Gun günden eski, talebi olmayan yayında ilan bulunmuyor.</span>
+    </div>
+}
+else
+{
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h2 class="h5 mb-0">@Model.Toplam ilan arşivlenecek</h2>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#onayPenceresi"
+                data-baslik="Arşivlemeyi şimdi çalıştır" data-buton="Evet, arşivle" data-renk="btn-primary"
+                data-mesaj="@Model.Gun günden eski @Model.Toplam ilan yayından kalkacak ve sahiplerine bildirilecek. Bu işlem geri alınamaz."
+                data-adres="@Url.Action("Run", new { gun = Model.Gun })">
+            <i class="bi bi-archive me-2" aria-hidden="true"></i>Arşivlemeyi şimdi çalıştır
+        </button>
+    </div>
+
+    <div class="surface overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-3">İlan</th>
+                        <th>Tür</th>
+                        <th>Sahibi</th>
+                        <th>Yayına giriş</th>
+                        <th class="num pe-3">Gün</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ilan in Model.Adaylar)
+                    {
+                        var yayin = ArchiveViewModel.YayinTarihi(ilan);
+                        <tr>
+                            <td class="ps-3"><a href="/items/@ilan.Id" target="_blank" rel="noopener">@ilan.Title<span class="visually-hidden"> (yeni sekmede açılır)</span></a></td>
+                            <td><span class="@ilan.Type.TagClass()">@ilan.Type.ToTurkish()</span></td>
+                            <td>@ilan.Owner.FullName</td>
+                            <td class="text-nowrap">@yayin.ToLocalTime().ToString("d MMM yyyy", tr)</td>
+                            <td class="text-center pe-3">@((int)(DateTime.UtcNow - yayin).TotalDays)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    @if (Model.Toplam > Model.Adaylar.Count)
+    {
+        <p class="small text-muted mt-2">En eski @Model.Adaylar.Count ilan gösteriliyor; arşivleme @Model.Toplam ilanın hepsini kapsar.</p>
+    }
+}
+
+@section Scripts {
+    <partial name="_OnayPenceresi" />
+}
