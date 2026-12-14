@@ -181,13 +181,41 @@ Tarayıcıda http://localhost:5227 açılır; ana sayfada 7 kategori kartı gör
 - **Şikâyetler** (`/Gorevli/Reports`, görevli ve admin; yan menüde bekleyen sayısı): en eski şikâyet önce. **İlanı kaldır** ilanı "Reddedildi" yapar (ret sebebi: "Şikâyet üzerine kaldırıldı: …"), bu ilana gelen diğer bekleyen şikâyetleri de kapatır; ilan sahibine ve şikâyet edenlere bildirim gider. **Şikâyeti reddet** ilanı yayında bırakır, şikâyet edene bildirir.
 - Şikâyet edenin adı ilan sahibine gösterilmez.
 
+**E-posta bildirimi**
+
+- Üç önemli olay e-posta olarak da gider: talebin onaylandı, ilanına benzeyen ilan yayına girdi, ilanın arşivlendi. Diğer bildirimler yalnızca site içinde kalır.
+- E-posta kuyruğa yazılır, arka planda gönderilir; SMTP sunucusu kapalıysa 3 kez denenir, günlüğe yazılır, site etkilenmez.
+- Geliştirmede e-postalar yerel test sunucusuna (smtp4dev) gider, internete çıkmaz:
+
+```powershell
+docker run -d --name smtp4dev -p 3025:80 -p 2525:25 rnwood/smtp4dev
+```
+
+Gelen kutusu: http://localhost:3025
+
+- Gerçek gönderim (Gmail uygulama şifresiyle). **Demo hesaplarının adresleri gerçek alan adında; denerken `RedirectAllTo` ile bütün e-postaları kendinize yönlendirin:**
+
+```powershell
+dotnet user-secrets set "Email:Host" "smtp.gmail.com"
+dotnet user-secrets set "Email:Port" "587"
+dotnet user-secrets set "Email:UserName" "<GMAIL_ADRESI>"
+dotnet user-secrets set "Email:Password" "<UYGULAMA_SIFRESI>"
+dotnet user-secrets set "Email:FromAddress" "<GMAIL_ADRESI>"
+dotnet user-secrets set "Email:RedirectAllTo" "<KENDI_ADRESINIZ>"
+```
+
+**Otomatik arşivleme**
+
+- Yayına girişinin üzerinden 30 gün geçen, yanıt bekleyen ya da onaylı talebi olmayan ilanlar **Arşivlendi** olur, sahibine bildirim ve e-posta gider. Bürodaki eşyalar arşivlenmez. Uygulama açılışında ve sonra 6 saatte bir çalışır (`appsettings.json` → `Archive:Days`, `Archive:IntervalHours`).
+- **Arşivleme** (`/Admin/Archive`, yalnızca admin): arşivlenecek ilanların önizlemesi ve **Arşivlemeyi şimdi çalıştır**. Gösterimde gün sayısı küçültülerek denenebilir; bu yalnızca o çalıştırmayı etkiler.
+
 **Testler**
 
 ```powershell
 dotnet test
 ```
 
-`tests/KampusKayipEsya.Tests` (xUnit): eşleşme puanı kuralları (tür, kategori, tarih yakınlığı, kelime örtüşmesi, Türkçe harf dönüşümü).
+`tests/KampusKayipEsya.Tests` (xUnit): eşleşme puanı kuralları (tür, kategori, tarih yakınlığı, kelime örtüşmesi, Türkçe harf dönüşümü), arşivleme kuralı, e-posta içeriği.
 
 **Demo verisi (gösterim için)**
 
@@ -235,4 +263,5 @@ dotnet run --launch-profile ag
 - [Start Bootstrap SB Admin](https://startbootstrap.com/template/sb-admin) 7.0.7 — MIT (`wwwroot/lib/sb-admin/LICENSE`)
 - [jQuery](https://jquery.com/), [jQuery Validation](https://jqueryvalidation.org/) — MIT
 - [Microsoft SignalR JavaScript istemcisi](https://github.com/dotnet/aspnetcore) 8.0.7 — MIT
+- [MailKit](https://github.com/jstedfast/MailKit) 4.18 — MIT
 - [Swashbuckle.AspNetCore](https://github.com/domaindrivendev/Swashbuckle.AspNetCore) 10.3 — MIT

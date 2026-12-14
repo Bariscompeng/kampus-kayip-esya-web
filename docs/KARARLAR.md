@@ -171,3 +171,16 @@ Pending ──görevli onaylar──▶ Published ──sahibi/görevli teslim�
 | Görevli/admin `/Gorevli/Reports`: **İlanı kaldır** → ilan `Rejected`, `RejectionReason` "Şikâyet üzerine kaldırıldı: …", aynı ilanın bütün bekleyen şikâyetleri `Accepted` (tek `SaveChanges`), ilan sahibine `ItemRejected`, şikâyet edenlere `ReportReviewed` bildirimi. **Şikâyeti reddet** → `Dismissed`, ilan yayında, şikâyet edene bildirim | Rehberdeki iki seçenek; kaldırılan ilan 4. haftadaki ret akışına düşer (sahibi düzenleyip yeniden onaya gönderebilir) | ☐ Şeyma ☐ Barış |
 | Yan menüde "Şikâyetler" ve bekleyen sayısı rozeti (`PendingReportCountViewComponent`) | Onay kuyruğu rozetiyle aynı yaklaşım | ☐ Şeyma ☐ Barış |
 | Test projesi `tests/KampusKayipEsya.Tests` (xUnit), çözüme eklendi; `dotnet test` ile çalışır | Rehberdeki depo yapısı ve 7. hafta xUnit maddesi | ☐ Şeyma ☐ Barış |
+
+## Teknik kararlar (8. hafta)
+
+| Karar | Gerekçe | Onay |
+|---|---|---|
+| E-posta MailKit ile (`IEmailSender` → `SmtpEmailSender`); yalnızca `ClaimApproved`, `MatchFound`, `ItemArchived`. Tek bağlantı noktası `NotificationService.CreateAsync`; tür listesi ve metin `EmailTemplates`'te | Rehberdeki üç olay; bildirim üreten kod değişmeden e-posta eklendi | ☐ Şeyma ☐ Barış |
+| İstek içinde gönderilmez: `EmailQueue` (`Channel`, en çok 500) → `EmailWorker`. Hata olursa 3 deneme, sonra günlüğe; alıcı adresi günlüğe yazılmaz. Uygulama kapanırsa kuyruktakiler kaybolur, bildirim site içinde durur | Yavaş ya da kapalı SMTP kullanıcıyı bekletmez | ☐ Şeyma ☐ Barış |
+| Geliştirmede SMTP `localhost:2525` (smtp4dev); diğer ortamlarda `Email:Host` boşsa e-posta kapalı. Kullanıcı adı/şifre user-secrets'ta ve TLS zorunlu. `Email:RedirectAllTo` bütün e-postaları tek adrese yollar | Demo adresleri gerçek üniversite alan adında; denemede yabancıya e-posta gitmesin | ☐ Şeyma ☐ Barış |
+| Pasifleştirilen kullanıcıya (`LockoutEnd` 1 günden uzun) e-posta gitmez; hatalı girişten gelen kısa kilit engel değil | Admin panelindeki pasifleştirmeyle uyumlu | ☐ Şeyma ☐ Barış |
+| Arşiv kuralı `ArchiveService.Arsivlenebilir`: `Published`, yayına girişi (`ApprovedAt`, yoksa `CreatedAt`) 30 günden eski, `Pending`/`Approved` talebi yok | Süre onaydan sayılır; düzenlenip yeniden onaylanan ilanın süresi baştan başlar | ☐ Şeyma ☐ Barış |
+| **Bürodaki eşya arşivlenmez** (rehberdeki kurala ek) | Envanter yalnızca yayındaki ilanları gösteriyor; eşya bürodayken listeden kaybolurdu | ☐ Şeyma ☐ Barış |
+| `ArchiveWorker` açılışta ve 6 saatte bir çalışır; kural güncelleme anında yeniden denetlenir | "Şimdi çalıştır" ile aynı anda çalışırsa ya da o arada talep gelirse yanlış arşivleme ve çift bildirim olmaz | ☐ Şeyma ☐ Barış |
+| `/Admin/Archive` yalnızca admin: önizleme, gün seçimi (1–365, yalnızca o çalıştırma), onay pencereli "Şimdi çalıştır" | Gösterimde 30 gün beklenemez; kaç ilanın etkileneceği önce görülür | ☐ Şeyma ☐ Barış |

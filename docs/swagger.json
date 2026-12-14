@@ -1395,7 +1395,8 @@
           "ItemDelivered",
           "ItemAtOffice",
           "MatchFound",
-          "ReportReviewed"
+          "ReportReviewed",
+          "ItemArchived"
         ],
         "type": "string"
       },
