@@ -1,0 +1,47 @@
+@model (string Id, string Baslik, string Aciklama, string Birim, IReadOnlyList<KampusKayipEsya.Web.Services.StatPoint> Veri)
+@{
+    var enBuyuk = Math.Max(1, Model.Veri.Count == 0 ? 1 : Model.Veri.Max(v => v.Value));
+    var toplam = Model.Veri.Sum(v => v.Value);
+}
+
+<section class="surface chart-card" aria-labelledby="@Model.Id-baslik">
+    <h2 class="chart-title" id="@Model.Id-baslik">@Model.Baslik</h2>
+    <p class="chart-sub">@Model.Aciklama</p>
+    @if (toplam == 0)
+    {
+        <p class="chart-empty">Henüz veri yok.</p>
+    }
+    else
+    {
+        <div class="hbar-chart" role="list">
+            @foreach (var v in Model.Veri)
+            {
+                <div class="hbar-row" role="listitem" tabindex="0" data-tip="@v.Label&#10;@v.Value @Model.Birim">
+                    <span class="hbar-label">@v.Label</span>
+                    <span class="hbar-track">
+                        @if (v.Value > 0)
+                        {
+                            <span class="hbar" style="width: @StatsViewModel.Yuzde(v.Value, enBuyuk).ToString(System.Globalization.CultureInfo.InvariantCulture)%"></span>
+                        }
+                        <span class="hbar-value tabular">@v.Value</span>
+                    </span>
+                </div>
+            }
+        </div>
+    }
+    @if (toplam > 0)
+    {
+        <details class="chart-table">
+            <summary>Tablo olarak göster</summary>
+            <table class="table table-sm mb-0">
+                <thead><tr><th scope="col">@Model.Baslik</th><th scope="col" class="text-end">@Model.Birim</th></tr></thead>
+                <tbody>
+                    @foreach (var v in Model.Veri)
+                    {
+                        <tr><td>@v.Label</td><td class="text-end tabular">@v.Value</td></tr>
+                    }
+                </tbody>
+            </table>
+        </details>
+    }
+</section>

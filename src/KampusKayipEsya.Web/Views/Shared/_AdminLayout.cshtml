@@ -68,14 +68,14 @@
                                 <div class="sb-nav-link-icon"><i class="bi bi-geo-alt" aria-hidden="true"></i></div>
                                 Konumlar
                             </a>
-                            <span class="nav-link disabled" aria-disabled="true">
+                            <a class="nav-link @Aktif("Admin", "Users")" aria-current="@Mevcut("Admin", "Users")" asp-area="Admin" asp-controller="Users" asp-action="Index">
                                 <div class="sb-nav-link-icon"><i class="bi bi-people" aria-hidden="true"></i></div>
-                                Kullanıcılar <span class="soon-label">yakında</span>
-                            </span>
-                            <span class="nav-link disabled" aria-disabled="true">
+                                Kullanıcılar
+                            </a>
+                            <a class="nav-link @Aktif("Admin", "Stats")" aria-current="@Mevcut("Admin", "Stats")" asp-area="Admin" asp-controller="Stats" asp-action="Index">
                                 <div class="sb-nav-link-icon"><i class="bi bi-bar-chart" aria-hidden="true"></i></div>
-                                İstatistikler <span class="soon-label">yakında</span>
-                            </span>
+                                İstatistikler
+                            </a>
                         }
                         @if (User.IsInRole(Roles.Gorevli) || yonetici)
                         {
