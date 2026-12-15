@@ -1,0 +1,91 @@
+@using System.Globalization
+@model StatsViewModel
+@{
+    ViewData["Title"] = "İstatistikler";
+    var o = Model.Ozet;
+    var tr = new CultureInfo("tr-TR");
+    var inv = CultureInfo.InvariantCulture;
+    var enBuyuk = o.Weekly.Count == 0 ? 0 : o.Weekly.Max(w => Math.Max(w.Lost, w.Found));
+    var ust = StatsViewModel.GuzelUst(enBuyuk);
+    var adimSayisi = ust % 4 == 0 ? 4 : ust % 5 == 0 ? 5 : 2;
+    var toplamKayip = o.Weekly.Sum(w => w.Lost);
+    var toplamBulunan = o.Weekly.Sum(w => w.Found);
+    var kutular = new[]
+    {
+        (Baslik: "Aktif kullanıcı", Deger: o.ActiveUsers.ToString("N0", tr), Simge: "bi-people", Not: "Pasif hesaplar hariç"),
+        (Baslik: "Yayındaki ilan", Deger: o.PublishedItems.ToString("N0", tr), Simge: "bi-broadcast", Not: "Şu an aramada görünen"),
+        (Baslik: "Son 30 günde teslim", Deger: o.DeliveredLast30Days.ToString("N0", tr), Simge: "bi-box-arrow-right", Not: "Teslim kaydı yapılan talepler"),
+        (Baslik: "Ortalama teslim süresi", Deger: o.AvgDaysToDelivery is double g ? g.ToString("0.#", tr) + " gün" : "—", Simge: "bi-stopwatch", Not: "İlan açılışından teslime")
+    };
+}
+
+<h1 class="h3 mb-0">İstatistikler</h1>
+<p class="admin-lede">Sistemin genel görünümü · veriler sayfa açıldığı anda hesaplanır.</p>
+
+<div class="stat-grid">
+    @foreach (var k in kutular)
+    {
+        <div class="stat">
+            <span class="stat-head">@k.Baslik<i class="bi @k.Simge" aria-hidden="true"></i></span>
+            <span class="stat-number">@k.Deger</span>
+            <span class="stat-foot">@k.Not</span>
+        </div>
+    }
+</div>
+
+<section class="surface chart-card mb-3" aria-labelledby="haftalikBaslik">
+    <h2 class="chart-title" id="haftalikBaslik">Haftalık açılan ilanlar</h2>
+    <p class="chart-sub">Son @o.Weekly.Count hafta · toplam @toplamKayip kayıp, @toplamBulunan bulundu ilanı</p>
+    <ul class="chart-legend" aria-label="Seriler">
+        <li><span class="chart-key key-lost" aria-hidden="true"></span>Kayıp</li>
+        <li><span class="chart-key key-found" aria-hidden="true"></span>Bulundu</li>
+    </ul>
+    <div class="col-chart" role="img" aria-label="Son @o.Weekly.Count haftada açılan ilanlar: @toplamKayip kayıp, @toplamBulunan bulundu. Ayrıntı için tablo görünümünü açın.">
+        <div class="col-chart-area">
+            @for (var t = 0; t <= adimSayisi; t++)
+            {
+                var deger = ust * t / adimSayisi;
+                <div class="col-tick" style="bottom: @StatsViewModel.Yuzde(deger, ust).ToString(inv)%"><span>@deger</span></div>
+            }
+            <div class="col-plot">
+                @foreach (var w in o.Weekly)
+                {
+                    var etiket = w.WeekStart.ToString("d MMM", tr);
+                    <div class="col-group" tabindex="0" data-tip="@etiket haftası&#10;Kayıp: @w.Lost&#10;Bulundu: @w.Found">
+                        <span class="col-bar key-lost" style="height: @StatsViewModel.Yuzde(w.Lost, ust).ToString(inv)%"></span>
+                        <span class="col-bar key-found" style="height: @StatsViewModel.Yuzde(w.Found, ust).ToString(inv)%"></span>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="col-x" aria-hidden="true">
+            @foreach (var w in o.Weekly)
+            {
+                <span>@w.WeekStart.ToString("d MMM", tr)</span>
+            }
+        </div>
+    </div>
+    <details class="chart-table">
+        <summary>Tablo olarak göster</summary>
+        <table class="table table-sm mb-0">
+            <thead><tr><th scope="col">Hafta (Pazartesi)</th><th scope="col" class="text-end">Kayıp</th><th scope="col" class="text-end">Bulundu</th></tr></thead>
+            <tbody>
+                @foreach (var w in o.Weekly)
+                {
+                    <tr><td>@w.WeekStart.ToString("d MMMM yyyy", tr)</td><td class="text-end tabular">@w.Lost</td><td class="text-end tabular">@w.Found</td></tr>
+                }
+            </tbody>
+        </table>
+    </details>
+</section>
+
+<div class="chart-grid">
+    <partial name="_YatayCubuk" model="@(("durum", "İlan durumları", "Bütün ilanların şu anki durumu", "ilan", o.ByStatus))" />
+    <partial name="_YatayCubuk" model="@(("talep", "Talep sonuçları", "\"Bu benim\" taleplerinin nasıl sonuçlandığı", "talep", o.ClaimOutcomes))" />
+    <partial name="_YatayCubuk" model="@(("kategori", "Kategoriye göre ilanlar", "Hangi eşyalar daha çok kayboluyor ya da bulunuyor", "ilan", o.ByCategory))" />
+    <partial name="_YatayCubuk" model="@(("konum", "En çok ilan çıkan 5 konum", "İlanın kaybolduğu ya da bulunduğu yer", "ilan", o.TopLocations))" />
+</div>
+
+@section Scripts {
+    <script src="~/js/grafik.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,142 @@
+@using System.Globalization
+@using KampusKayipEsya.Web.Services
+@model UsersViewModel
+@{
+    ViewData["Title"] = "Kullanıcılar";
+    var tr = new CultureInfo("tr-TR");
+    var f = Model.Filtre;
+    var sayfa = Model.Sonuc.Page;
+    var buAdres = $"{Context.Request.Path}{Context.Request.QueryString}";
+}
+
+<h1 class="h3 mb-0">Kullanıcılar</h1>
+<p class="admin-lede" role="status">@Model.Sonuc.TotalCount kullanıcı · rol değiştirme ve pasifleştirme. Pasif kullanıcı silinmez; giriş yapamaz.</p>
+
+<form method="get" asp-action="Index" class="surface p-3 mb-3 office-filter" role="search">
+    <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-5">
+            <label for="ara" class="form-label small fw-semibold">Ara</label>
+            <input type="search" class="form-control" id="ara" name="q" value="@f.Q" maxlength="100" placeholder="Ad, e-posta ya da öğrenci no" />
+        </div>
+        <div class="col-6 col-md-2">
+            <label for="rol" class="form-label small fw-semibold">Rol</label>
+            <select class="form-select" id="rol" name="rol">
+                <option value="">Tümü</option>
+                @foreach (var r in Roles.All)
+                {
+                    <option value="@r" selected="@(f.Role == r)">@UsersViewModel.RolAdi(r)</option>
+                }
+            </select>
+        </div>
+        <div class="col-6 col-md-2">
+            <label for="durum" class="form-label small fw-semibold">Durum</label>
+            <select class="form-select" id="durum" name="durum">
+                <option value="">Tümü</option>
+                <option value="@UserFilter.Aktif" selected="@(f.Durum == UserFilter.Aktif)">Aktif</option>
+                <option value="@UserFilter.Pasif" selected="@(f.Durum == UserFilter.Pasif)">Pasif</option>
+            </select>
+        </div>
+        <div class="col-12 col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-outline-primary flex-grow-1"><i class="bi bi-funnel me-1" aria-hidden="true"></i>Uygula</button>
+            @if (Model.FiltreVarMi)
+            {
+                <a class="btn btn-outline-secondary" asp-action="Index" aria-label="Filtreleri temizle"><i class="bi bi-x-lg" aria-hidden="true"></i></a>
+            }
+        </div>
+    </div>
+</form>
+
+@if (Model.Sonuc.Items.Count == 0)
+{
+    <div class="empty-state">
+        <i class="bi bi-people" aria-hidden="true"></i>
+        <strong>Bu filtreye uyan kullanıcı yok.</strong>
+        <a class="btn btn-outline-primary" asp-action="Index">Filtreleri temizle</a>
+    </div>
+}
+else
+{
+    <ul class="surface list-unstyled mb-3">
+        @foreach (var u in Model.Sonuc.Items)
+        {
+            var ben = u.Id == Model.CurrentUserId;
+            <li class="user-row @(u.IsActive ? "" : "is-passive")">
+                <div class="user-main">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <span class="role-badge role-@u.Role.ToLowerInvariant()">@UsersViewModel.RolAdi(u.Role)</span>
+                        <span class="status @(u.IsActive ? "status-published" : "status-closed")">@(u.IsActive ? "Aktif" : "Pasif")</span>
+                        @if (ben)
+                        {
+                            <span class="chip">Sen</span>
+                        }
+                    </div>
+                    <div class="user-name">@u.FullName</div>
+                    <div class="item-meta">
+                        <span translate="no">@u.Email</span>
+                        @if (u.StudentNo is not null)
+                        {
+                            @: · No: @u.StudentNo
+                        }
+                        · Kayıt: <time datetime="@u.CreatedAt.ToString("yyyy-MM-dd")">@u.CreatedAt.ToLocalTime().ToString("d MMM yyyy", tr)</time>
+                        · <span class="tabular">@u.ItemCount</span> ilan · <span class="tabular">@u.ClaimCount</span> talep
+                    </div>
+                </div>
+                <div class="user-actions">
+                    @if (ben)
+                    {
+                        <span class="small text-muted">Kendi hesabını buradan değiştiremezsin.</span>
+                    }
+                    else
+                    {
+                        <form method="post" asp-action="ChangeRole" asp-route-id="@u.Id" class="d-flex gap-2 m-0">
+                            <input type="hidden" name="returnUrl" value="@buAdres" />
+                            <label class="visually-hidden" for="rol-@u.Id">@u.FullName için rol</label>
+                            <select class="form-select form-select-sm" id="rol-@u.Id" name="rol">
+                                @foreach (var r in Roles.All)
+                                {
+                                    <option value="@r" selected="@(u.Role == r)">@UsersViewModel.RolAdi(r)</option>
+                                }
+                            </select>
+                            <button type="submit" class="btn btn-sm btn-outline-primary">Kaydet</button>
+                        </form>
+                        @if (u.IsActive)
+                        {
+                            <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#onayPenceresi"
+                                    data-baslik="Kullanıcıyı pasifleştir" data-buton="Evet, pasifleştir" data-renk="btn-danger"
+                                    data-mesaj="@u.FullName giriş yapamayacak; açık oturumu ve API erişimi kapanacak. İlanları ve talepleri silinmez."
+                                    data-adres="@Url.Action("Deactivate", new { id = u.Id, returnUrl = buAdres })"
+                                    aria-label="@u.FullName kullanıcısını pasifleştir">
+                                <i class="bi bi-person-slash me-1" aria-hidden="true"></i>Pasifleştir
+                            </button>
+                        }
+                        else
+                        {
+                            <form method="post" asp-action="Activate" asp-route-id="@u.Id" class="m-0">
+                                <input type="hidden" name="returnUrl" value="@buAdres" />
+                                <button type="submit" class="btn btn-sm btn-outline-success"><i class="bi bi-person-check me-1" aria-hidden="true"></i>Aktifleştir</button>
+                            </form>
+                        }
+                    }
+                </div>
+            </li>
+        }
+    </ul>
+
+    @if (Model.SayfaSayisi > 1)
+    {
+        <nav aria-label="Kullanıcı sayfaları">
+            <ul class="pagination pagination-sm justify-content-center flex-wrap">
+                @for (var s = 1; s <= Model.SayfaSayisi; s++)
+                {
+                    <li class="page-item @(s == sayfa ? "active" : "")">
+                        <a class="page-link" asp-action="Index" asp-all-route-data="Model.SayfaAdresi(s)" aria-current="@(s == sayfa ? "page" : null)">@s</a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    }
+}
+
+@section Scripts {
+    <partial name="_OnayPenceresi" />
+}

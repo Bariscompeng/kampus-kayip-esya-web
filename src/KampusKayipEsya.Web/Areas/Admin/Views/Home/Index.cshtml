@@ -8,7 +8,7 @@
             Eylem: "Kuyruğa git", Dikkat: Model.PendingItemCount > 0),
         (Baslik: "Kategori", Sayi: Model.CategoryCount, Simge: "bi-tags", Area: "Admin", Controller: "Categories", Eylem: "Kategorileri yönet", Dikkat: false),
         (Baslik: "Konum", Sayi: Model.LocationCount, Simge: "bi-geo-alt", Area: "Admin", Controller: "Locations", Eylem: "Konumları yönet", Dikkat: false),
-        (Baslik: "Kullanıcı", Sayi: Model.UserCount, Simge: "bi-people", Area: "Admin", Controller: "", Eylem: "Yönetim 8. haftada", Dikkat: false)
+        (Baslik: "Kullanıcı", Sayi: Model.UserCount, Simge: "bi-people", Area: "Admin", Controller: "Users", Eylem: "Kullanıcıları yönet", Dikkat: false)
     };
 }
 
@@ -41,6 +41,7 @@
     <h2 id="paneldeBaslik" class="h6 mb-2"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>Bu panelde</h2>
     <ul class="mb-0 small">
         <li><strong>Kategoriler</strong> ve <strong>Konumlar</strong>: ekleme, düzenleme, silme. İlana bağlı bir kayıt silinemez.</li>
-        <li>Kullanıcı ve rol yönetimi ile istatistik grafikleri 8. haftada eklenecek.</li>
+        <li><strong>Kullanıcılar</strong>: rol değiştirme (öğrenci, görevli, yönetici) ve pasifleştirme; pasif kullanıcı silinmez, giriş yapamaz.</li>
+        <li><strong>İstatistikler</strong>: haftalık ilan sayıları, ilan durumları, talep sonuçları, kategori ve konum dağılımı.</li>
     </ul>
 </section>
