@@ -107,6 +107,11 @@ Tarayıcıda http://localhost:5227 açılır; ana sayfada 7 kategori kartı gör
 - `admin@ankara.edu.tr` ile giriş yapınca menüde **Yönetim** çıkar (`/Admin`). Panel SB Admin şablonuyla, `Views/Shared/_AdminLayout.cshtml`.
 - **Kategoriler** (`/Admin/Categories`) ve **Konumlar** (`/Admin/Locations`): ekleme, düzenleme, silme. İlana bağlı bir kategori ya da konum silinemez.
 - Koordinatlar isteğe bağlıdır; virgül ya da nokta ile girilebilir (ör. `39,9334`).
+- **Kullanıcılar** (`/Admin/Users`): ad, e-posta ya da öğrenci numarasıyla arama; rol (Öğrenci / Görevli / Yönetici) ve durum (aktif / pasif) filtresi. Her satırda rol, kayıt tarihi, ilan ve talep sayısı.
+  - **Rol değiştir**: kullanıcının tek rolü olur. Açık oturumu en geç bir dakika içinde yeni rolle yenilenir.
+  - **Pasifleştir**: kullanıcı silinmez; ilanları, talepleri ve mesajları durur. Giriş yapamaz, açık oturumu en geç bir dakikada kapanır, API token'ı hemen 401 döner. **Aktifleştir** ile geri açılır.
+  - Admin kendi rolünü ve durumunu değiştiremez; son aktif yönetici düşürülemez ya da pasifleştirilemez.
+- **İstatistikler** (`/Admin/Stats`): aktif kullanıcı, yayındaki ilan, son 30 günde teslim, ortalama teslim süresi; son 12 haftada açılan kayıp/bulundu ilanları, ilan durumları, talep sonuçları, kategori ve en çok ilan çıkan 5 konum. Grafikler dış kütüphane olmadan HTML/CSS ile çizilir (internetsiz çalışır); üzerine gelince ya da klavyeyle odaklanınca değer görünür, her grafiğin altında **Tablo olarak göster** vardır.
 
 **İlanlar (liste ve arama)**
 
