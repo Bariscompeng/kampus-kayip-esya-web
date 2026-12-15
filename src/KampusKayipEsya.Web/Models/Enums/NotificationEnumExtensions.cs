@@ -16,6 +16,7 @@ public static class NotificationEnumExtensions
         NotificationType.ItemAtOffice => "bi-building",
         NotificationType.MatchFound => "bi-intersect",
         NotificationType.ReportReviewed => "bi-flag",
+        NotificationType.ItemArchived => "bi-archive",
         _ => "bi-bell"
     };
 

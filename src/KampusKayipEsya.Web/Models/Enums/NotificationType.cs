@@ -12,5 +12,6 @@ public enum NotificationType
     ItemDelivered = 6,
     ItemAtOffice = 7,
     MatchFound = 8,
-    ReportReviewed = 9
+    ReportReviewed = 9,
+    ItemArchived = 10
 }

@@ -8,7 +8,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace KampusKayipEsya.Web.Services;
 
-public class NotificationService(AppDbContext context, IHubContext<ChatHub> hub) : INotificationService
+public class NotificationService(AppDbContext context, IHubContext<ChatHub> hub, IEmailQueue emailQueue, EmailOptions emailOptions,
+    ILogger<NotificationService> logger) : INotificationService
 {
     public const int IcerikEnFazla = 300;
 
@@ -30,6 +31,25 @@ public class NotificationService(AppDbContext context, IHubContext<ChatHub> hub)
         await context.SaveChangesAsync(cancellationToken);
 
         await hub.Clients.User(userId).SendAsync(ChatHub.BildirimOlayi, NotificationDto.From(bildirim), cancellationToken);
+        await EpostaKuyrugaEkleAsync(bildirim, cancellationToken);
+    }
+
+    // Önemli olaylar (EmailTemplates) ayrıca e-posta olur; gönderimi EmailWorker yapar.
+    private async Task EpostaKuyrugaEkleAsync(Notification bildirim, CancellationToken cancellationToken)
+    {
+        if (!emailOptions.Enabled || !EmailTemplates.GonderilirMi(bildirim.Type)) return;
+
+        // Pasifleştirilen kullanıcıya (uzun süreli LockoutEnd) e-posta gitmez; kısa süreli giriş kilidi engel değil.
+        var pasifSiniri = DateTimeOffset.UtcNow.AddDays(1);
+        var alici = await context.Users
+            .Where(u => u.Id == bildirim.UserId && u.Email != null && (u.LockoutEnd == null || u.LockoutEnd < pasifSiniri))
+            .Select(u => new { u.Email, u.FullName })
+            .FirstOrDefaultAsync(cancellationToken);
+        if (alici is null) return;
+
+        var posta = EmailTemplates.Olustur(bildirim.Type, alici.Email!, alici.FullName, bildirim.Content, bildirim.LinkUrl, emailOptions.BaseUrl);
+        if (!emailQueue.TryEnqueue(posta))
+            logger.LogWarning("E-posta kuyruğu dolu; {Tur} e-postası atlandı", bildirim.Type);
     }
 
     public async Task<PagedResponse<NotificationDto>> GetPageAsync(string userId, int page, int pageSize, CancellationToken cancellationToken = default)
