@@ -18,10 +18,27 @@ public class ArchiveWorker(IServiceScopeFactory scopes, ArchiveOptions options, 
                 var sayi = await arsiv.ArchiveOldItemsAsync(options.Days, stoppingToken);
                 logger.LogInformation("{Count} ilan arşivlendi", sayi);
             }
-            catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            {
+                return; // tur sürerken uygulama kapandı
+            }
+            catch (Exception ex)
             {
                 logger.LogError(ex, "Arşivleme hatası");
             }
-        } while (await zamanlayici.WaitForNextTickAsync(stoppingToken));
+        } while (await SonrakiTurAsync(zamanlayici, stoppingToken));
+    }
+
+    // Kapanışta beklemeyi bırakır; iptal hata olarak günlüğe düşmez.
+    private static async Task<bool> SonrakiTurAsync(PeriodicTimer zamanlayici, CancellationToken stoppingToken)
+    {
+        try
+        {
+            return await zamanlayici.WaitForNextTickAsync(stoppingToken);
+        }
+        catch (OperationCanceledException)
+        {
+            return false;
+        }
     }
 }

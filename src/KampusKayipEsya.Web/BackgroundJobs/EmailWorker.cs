@@ -9,8 +9,16 @@ public class EmailWorker(IEmailQueue queue, IEmailSender sender, ILogger<EmailWo
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        await foreach (var posta in queue.ReadAllAsync(stoppingToken))
-            await GonderAsync(posta, stoppingToken);
+        try
+        {
+            await foreach (var posta in queue.ReadAllAsync(stoppingToken))
+                await GonderAsync(posta, stoppingToken);
+        }
+        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+        {
+            // Uygulama kapanıyor (ya da açılamadı); hata değil. Yakalanmazsa günlüğe "BackgroundService failed" düşer
+            // ve asıl sebebi (ör. port kullanımda) gölgeler.
+        }
     }
 
     private async Task GonderAsync(EmailMessage posta, CancellationToken cancellationToken)
