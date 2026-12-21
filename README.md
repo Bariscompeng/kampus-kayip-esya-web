@@ -14,9 +14,19 @@ Drive Linki: https://drive.google.com/drive/folders/1botaqO8Zc2BQyP_QPOsKdVspuex
 - **Görevli** ilanları onaylar, büroya bırakılan eşyaları ve teslimleri kaydeder; **Admin** kullanıcı, rol, kategori ve konumları yönetir, istatistikleri görür.
 - Web API'si (Swagger) iOS Development dersindeki Flutter uygulaması tarafından da kullanılır.
 
+## Ekran görüntüleri
+
+| Ana sayfa | İlan detayı ve "Bu benim" |
+|---|---|
+| ![Ana sayfa](docs/ekranlar/ana-sayfa.png) | ![İlan detayı](docs/ekranlar/ilan-detay.png) |
+| **Onaylı talepte anlık sohbet** | **Görevli: büro envanteri** |
+| ![Sohbet](docs/ekranlar/sohbet.png) | ![Büro envanteri](docs/ekranlar/buro-envanteri.png) |
+| **Admin: istatistikler** | **Telefon görünümü** |
+| ![İstatistikler](docs/ekranlar/istatistikler.png) | <img src="docs/ekranlar/mobil.png" alt="Telefon görünümü" width="260"> |
+
 ## Teknolojiler
 
-ASP.NET Core MVC (.NET 10) · MS SQL Server · Entity Framework Core (migration) · ASP.NET Core Identity · JWT · SignalR · Swagger · Bootstrap 5 · Chart.js · xUnit
+ASP.NET Core MVC (.NET 10) · MS SQL Server · Entity Framework Core (migration) · ASP.NET Core Identity · JWT · SignalR · Swagger · Bootstrap 5 (LibMan ile yerel, CDN yok) · MailKit · xUnit (bellek içi SQLite ile servis testleri)
 
 ## Depo yapısı
 
@@ -26,21 +36,23 @@ ASP.NET Core MVC (.NET 10) · MS SQL Server · Entity Framework Core (migration)
 │   ├── Controllers/  Controllers/Api/
 │   ├── Data/                  AppDbContext, SeedData, Migrations/
 │   ├── Models/  ViewModels/  Dtos/
-│   ├── Services/  Hubs/  BackgroundJobs/
+│   ├── Services/  Hubs/  BackgroundJobs/  ViewComponents/
 │   └── wwwroot/lib/           istemci kütüphaneleri (LibMan, CDN yok)
 ├── tests/KampusKayipEsya.Tests/  xUnit testleri
-├── docs/                      API.md · KARARLAR.md
+├── docs/                      API.md · KARARLAR.md · GOSTERIM.md · swagger.json · ekranlar/
 ├── global.json                .NET SDK sürümü
 └── KampusKayipEsya.slnx
 ```
 
-## Kurulum
-
-**Gereksinimler**
+## Gereksinimler
 
 - .NET 10 SDK
 - SQL Server: Windows'ta LocalDB (Visual Studio ile gelir) · Mac'te Docker
 - EF Core aracı: `dotnet tool install --global dotnet-ef`
+
+## Kurulum
+
+Aşağıdaki adımlar temiz bir klasörde sırayla denendi; tüm gizli değerler `dotnet user-secrets` ile girilir, depoda şifre yoktur.
 
 **1. Depoyu klonlayın**
 
@@ -95,6 +107,61 @@ dotnet run --launch-profile http
 ```
 
 Tarayıcıda http://localhost:5227 açılır; ana sayfada 7 kategori kartı görünür.
+
+## Test hesapları
+
+| Rol | E-posta | Şifre |
+|---|---|---|
+| Admin | `admin@ankara.edu.tr` | user-secrets → `Seed:Admin:Password` |
+| Görevli | `gorevli@ankara.edu.tr` | user-secrets → `Seed:Gorevli:Password` |
+| Öğrenci (demo) | `ayse.yilmaz@ogrenci.ankara.edu.tr` | user-secrets → `DemoData:Password` |
+| Öğrenci (demo) | `mehmet.kaya@ogrenci.ankara.edu.tr` | aynı |
+| Öğrenci (demo) | `zeynep.demir@ogrenci.ankara.edu.tr` | aynı |
+| Öğrenci (demo) | `can.ozturk@ogrenci.ankara.edu.tr` | aynı |
+
+Admin ve görevli hesapları uygulama ilk açıldığında, demo öğrencileri [Demo verisi](#demo-verisi) adımıyla oluşur. Şifreler depoda tutulmaz; gösterimde kullanılan değerler ekipte paylaşılır.
+
+## Swagger ve Web API
+
+- Swagger: http://localhost:5227/swagger (yalnızca `Development`). `POST /api/auth/login` yanıtındaki token'ı **Authorize** düğmesine girin.
+- Uçlar ve kurallar için: [docs/API.md](docs/API.md). Şema dosyası: [docs/swagger.json](docs/swagger.json).
+- **iPhone'dan bağlanmak için** uygulamayı ağa açık profille çalıştırın; telefon ve bilgisayar aynı Wi-Fi'da olmalı:
+
+```powershell
+dotnet run --launch-profile ag
+```
+
+  Telefonda `http://<bilgisayarın-IP'si>:5080` kullanılır (Windows: `ipconfig`, Mac: `ipconfig getifaddr en0`). Güvenlik duvarı sorarsa izin verin.
+
+## Mimari şema
+
+```mermaid
+flowchart LR
+    T["Tarayıcı<br/>Razor sayfaları"] -- "çerez" --> MVC
+    T <-- "SignalR /hubs/chat" --> HUB
+    F["Flutter iOS uygulaması"] -- "JWT" --> API
+    subgraph APP["ASP.NET Core (.NET 10)"]
+        MVC["MVC Controller<br/>Areas: Admin, Gorevli"]
+        API["Web API /api/*<br/>Swagger"]
+        HUB["ChatHub"]
+        SVC["Servisler<br/>Item · Claim · Office · Message · Notification<br/>Matching · Report · Archive · Stats · UserAdmin"]
+        BG["Arka plan işçileri<br/>ArchiveWorker · EmailWorker"]
+        MVC --> SVC
+        API --> SVC
+        HUB --> SVC
+        BG --> SVC
+    end
+    SVC -- "EF Core" --> DB[("SQL Server")]
+    SVC --> FS["wwwroot/uploads<br/>ilan fotoğrafları"]
+    BG -- "SMTP (MailKit)" --> MAIL["E-posta sunucusu"]
+```
+
+- **Tek proje, katmanlı yapı:** Controller'lar yalnızca isteği karşılar; kurallar servislerde (`Services/`), veri erişimi EF Core `AppDbContext` ile. MVC, API ve SignalR hub aynı servisleri kullanır, kural iki yerde yazılmaz.
+- **Kimlik:** Web sayfalarında Identity çerezi, API'de JWT. Rol tabanlı yetki: Öğrenci, Görevli, Admin.
+- **Anlık iletişim:** Mesajlar ve bildirimler SignalR ile; bildirim önce veritabanına yazılır, sonra çevrimiçi kullanıcıya iletilir.
+- **Arka plan:** E-posta istek içinde gönderilmez (kuyruk + işçi); arşivleme 6 saatte bir çalışır.
+
+## Özellikler
 
 **Roller ve kayıt**
 
@@ -214,17 +281,9 @@ dotnet user-secrets set "Email:RedirectAllTo" "<KENDI_ADRESINIZ>"
 - Yayına girişinin üzerinden 30 gün geçen, yanıt bekleyen ya da onaylı talebi olmayan ilanlar **Arşivlendi** olur, sahibine bildirim ve e-posta gider. Bürodaki eşyalar arşivlenmez. Uygulama açılışında ve sonra 6 saatte bir çalışır (`appsettings.json` → `Archive:Days`, `Archive:IntervalHours`).
 - **Arşivleme** (`/Admin/Archive`, yalnızca admin): arşivlenecek ilanların önizlemesi ve **Arşivlemeyi şimdi çalıştır**. Gösterimde gün sayısı küçültülerek denenebilir; bu yalnızca o çalıştırmayı etkiler.
 
-**Testler**
+## Demo verisi
 
-```powershell
-dotnet test
-```
-
-`tests/KampusKayipEsya.Tests` (xUnit): eşleşme puanı kuralları (tür, kategori, tarih yakınlığı, kelime örtüşmesi, Türkçe harf dönüşümü), arşivleme kuralı, e-posta içeriği.
-
-**Demo verisi (gösterim için)**
-
-Gösterimden önce 4 demo öğrenci hesabı ve 18 ilan (13 yayında, 3 onay bekleyen, 1 teslim edilmiş, 1 reddedilmiş) yüklenebilir. Normal açılışta yüklenmez; tekrar çalıştırılırsa ikinci kez eklemez.
+Gösterim için 4 demo öğrenci hesabı ve gösterimin her adımını hazır gösteren veri yüklenir. Tarihler yükleme anına göre hesaplanır; yayındaki ilanlar en fazla 6 günlüktür, 30 günlük otomatik arşivlemeye takılmaz. Normal açılışta yüklenmez.
 
 ```powershell
 cd src/KampusKayipEsya.Web
@@ -233,22 +292,42 @@ dotnet user-secrets set "DemoData:PhotoFolder" "C:\yol\demo-fotograflari"
 dotnet run --launch-profile http -- --DemoData:Seed=true
 ```
 
-- Demo hesapları: `ayse.yilmaz@`, `mehmet.kaya@`, `zeynep.demir@`, `can.ozturk@ogrenci.ankara.edu.tr`; şifre user-secrets'taki `DemoData:Password`.
-- `DemoData:PhotoFolder` isteğe bağlı: klasördeki JPG/PNG dosyaları ilanlara sırayla birer fotoğraf olarak eklenir; geçersiz dosyalar atlanır.
-
-**Web API**
-
-- Swagger: http://localhost:5227/swagger (yalnızca `Development`). `POST /api/auth/login` yanıtındaki token'ı **Authorize** düğmesine girin.
-- Uçlar ve kurallar için: [docs/API.md](docs/API.md). Şema dosyası: [docs/swagger.json](docs/swagger.json).
-- **iPhone'dan bağlanmak için** uygulamayı ağa açık profille çalıştırın; telefon ve bilgisayar aynı Wi-Fi'da olmalı:
+Gösterimden hemen önce veriyi bugünün tarihleriyle **yeniden kurmak** için:
 
 ```powershell
-dotnet run --launch-profile ag
+dotnet run --launch-profile http -- --DemoData:Seed=true --DemoData:Reset=true
 ```
 
-  Telefonda `http://<bilgisayarın-IP'si>:5080` kullanılır (Windows: `ipconfig`, Mac: `ipconfig getifaddr en0`). Güvenlik duvarı sorarsa izin verin.
+`Reset`, demo öğrencilerini ve onlara bağlı her şeyi (ilan, talep, mesaj, bildirim, şikâyet, fotoğraf) ve **görevli hesabının açtığı büro ilanlarını** siler, sonra yeniden yükler. Diğer kullanıcıların verisine dokunmaz.
 
-**Migration'lar**
+| İçerik | Ne için |
+|---|---|
+| 30 ilan: 17 yayında, 3 onay bekleyen, 5 teslim edilmiş, 3 arşivlenmiş, 2 reddedilmiş | Liste, arama, onay kuyruğu ve istatistik grafikleri dolu görünür |
+| Mehmet'in "Mavi çelik su matarası" kayıp ilanı | Canlı eşleşme: Ayşe kütüphanede "Mavi su matarası" bulundu ilanı açar, görevli onaylayınca Mehmet'e bildirim gider |
+| Can'ın Ayşe'nin cüzdanına yanıt bekleyen talebi | Ayşe "Gelen talepler"den onaylar ya da reddeder |
+| Zeynep ile Mehmet'in onaylı talebi ve 6 mesajlık sohbeti | İki pencerede anlık mesajlaşma |
+| Büroda 3 eşya; şemsiyede onaylı talep (teslime hazır), saatte görevlinin karar vereceği talep | Görevli teslim kaydı → "Teslim edildi" |
+| Can'ın satış ilanına 2 bekleyen şikâyet | Şikâyet akışı: görevli "İlanı kaldır" |
+| 30–70 gün önce teslim edilmiş ve arşivlenmiş ilanlar, teslim kayıtları | Haftalık grafik, ortalama teslim süresi, teslim kayıtları |
+
+- `DemoData:PhotoFolder` isteğe bağlı: klasördeki JPG/PNG dosyaları ilanlara sırayla birer fotoğraf olarak eklenir; geçersiz dosyalar atlanır.
+- 23 Aralık akışı ve kontrol listesi: [docs/GOSTERIM.md](docs/GOSTERIM.md).
+
+## Testler
+
+```powershell
+dotnet test
+```
+
+`tests/KampusKayipEsya.Tests` (xUnit, 58 test):
+
+- **Talep kuralları** (`ClaimRuleTests`): kendi ilanına talep açılamaz; aynı ilana ikinci açık talep açılamaz (servis kuralı ve veritabanındaki filtreli benzersiz indeks ayrı ayrı); geri çekilen talepten sonra yeniden açılabilir; kayıp ya da yayında olmayan ilana talep açılamaz; başkasının ilanındaki talep onaylanamaz/reddedilemez; büro eşyasında karar görevlinindir; bir ilanda tek onaylı talep; sonuçlanmış talepte karar verilemez; yalnızca yanıt bekleyen talep geri çekilir.
+- **Teslim kaydı** (`DeliveryTests`): görevli onaylı talebi teslim eder (ilan "Teslim edildi", teslim zamanı, teslim eden, not, bekleyen diğer talepler reddedilir, bildirimler); boş not kaydedilmez; ikinci teslim, onaysız talep, yetkisiz kişi ve yayından kalkmış ilan reddedilir; teslim kayıtlarında yalnızca büro eşyaları görünür.
+- **Eşleşme puanı** (tür, kategori, tarih yakınlığı, kelime örtüşmesi, Türkçe harf dönüşümü), **arşivleme kuralı**, **e-posta içeriği**.
+
+Servis testleri gerçek `AppDbContext` ile bellek içi SQLite üzerinde çalışır; SQL Server gerekmez, ilişkiler ve benzersiz indeksler de sınanır.
+
+## Migration'lar
 
 | Migration | İçerik |
 |---|---|
@@ -260,6 +339,24 @@ dotnet run --launch-profile ag
 | `MessagesAndNotifications` | `Messages` (talep, gönderen, metin 1000, gönderilme ve okunma zamanı; talep silinince mesajları da silinir) ve `Notifications` (kullanıcı, tür, içerik 300, bağlantı, oluşturulma ve okunma zamanı) |
 | `OfficeInventoryAndDelivery` | `Items.OfficeReceivedAt` (büroya alınma zamanı), `Claims.DeliveredAt`, `DeliveredById` (teslim eden), `DeliveryNote` (500); büro envanteri ve teslim kayıtları için indeksler |
 | `Reports` | Şikâyetler: ilan, şikâyet eden, sebep, açıklama (500), durum, inceleyen ve inceleme zamanı; `(ItemId, ReporterId)` benzersiz; ilan silinince şikâyetleri de silinir |
+
+## Katkılar
+
+Haftalık liderlik: 1–4. hafta Şeyma, 5–9. hafta Barış. Her üye kendi işini kendi hesabından dal açıp PR ile gönderir; PR'lar merge commit ile birleşir.
+
+| Hafta | Şeyma Kula | Barış Coşkun |
+|---|---|---|
+| 1 | Proje temeli, veritabanı bağlantısı | Ortak layout, ana sayfa, seed verisi, belgeler |
+| 2 | Identity ile kayıt/giriş, okul e-postası kontrolü, roller | Form doğrulama, yönetim paneli, kategori ve konum yönetimi |
+| 3 | JWT, Swagger, kimlik ve ilan API'leri | İlan açma formu, fotoğraf yükleme, ilan detayı |
+| 4 | Görevli onay kuyruğu, ilan listesi ve arama, 1. gösterim | Profilim (düzenle, sil, teslim edildi), iOS için API uçları, demo verisi |
+| 5 | Talep onaylama/reddetme, Claims API | Claims tablosu, "Bu benim" talebi, Taleplerim, Gelen talepler |
+| 6 | Mesajlar sayfası ve sohbet ekranı, doğrulama sorusu API'si | Messages/Notifications tabloları, SignalR hub, bildirim zili |
+| 7 | Eşleşme servisi, benzer ilanlar, şikâyet | Büro envanteri, büroya kayıt, teslim kaydı |
+| 8 | E-posta bildirimi, otomatik arşivleme, paket güvenlik güncellemesi | Kullanıcı ve rol yönetimi, istatistik grafikleri |
+| 9 | Form doğrulama ve mobil son kontrol, eşleşme/e-posta/arşiv testleri | README son hali, talep ve teslim testleri, demo verisi, 2. gösterim |
+
+Arayüz yenileme (koyu/açık tema, erişilebilirlik): Barış. Teknik kararlar ve iki üyenin onayları: [docs/KARARLAR.md](docs/KARARLAR.md).
 
 ## Lisanslar
 

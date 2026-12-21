@@ -1,4 +1,4 @@
-# Proje Kararları
+﻿# Proje Kararları
 
 Tarih: 2026-10-24 · Durum: Şeyma ve Barış onayına sunuldu
 
@@ -191,3 +191,14 @@ Pending ──görevli onaylar──▶ Published ──sahibi/görevli teslim�
 | İstatistikler sayfa açılışında veritabanından hesaplanır (`StatsService`), önbellek yok | Veri küçük, sorgular sayım; gösterimde anlık sayı görülür | ☐ Şeyma ☐ Barış |
 | Grafikler kütüphanesiz, HTML/CSS ile (`Areas/Admin/Views/Stats`, ipucu için `wwwroot/js/grafik.js`) | CDN yasak; Chart.js gibi bir kütüphane LibMan ile eklenebilirdi ama dört çubuk grafik için gereksiz. Sunucu tarafında çizildiği için JavaScript kapalıyken de görünür | ☐ Şeyma ☐ Barış |
 | Haftalık grafikte kayıp kırmızı, bulundu yeşil; renk körlüğü için gösterge, sabit sıra ve tablo görünümü. Tek seri grafikler tek renk | Kırmızı-yeşil çifti renk körlüğünde zayıf ayrışıyor (doğrulama aracıyla ölçüldü); ayrım yalnızca renge bırakılmadı | ☐ Şeyma ☐ Barış |
+
+## Teknik kararlar (9. hafta)
+
+| Karar | Gerekçe | Onay |
+|---|---|---|
+| Demo verisinin bütün tarihleri yükleme anına göre hesaplanır; yayındaki ilanlar en fazla 6 günlük, eski olanlar yalnızca teslim edilmiş, arşivlenmiş ya da reddedilmiş | Sabit tarihli veri 30 günlük arşivlemeye takılıp gösterim günü aramadan kaybolurdu | ☐ Şeyma ☐ Barış |
+| `DemoData:Reset=true`: demo öğrencilerini, onlara bağlı her şeyi ve görevlinin büro ilanlarını silip yeniden yükler; diğer kullanıcılara dokunmaz | Prova sırasında değişen veri gösterimden hemen önce tek komutla temiz hale gelir | ☐ Şeyma ☐ Barış |
+| Demo verisi gösterim akışının her adımını hazır tutar: canlı eşleşme için kayıp ilan, bekleyen talep, sohbet geçmişi, teslime hazır büro eşyası, bekleyen şikâyet, grafikler için 70 güne yayılan geçmiş | Gösterimde veri hazırlamaya zaman harcanmaz; her ekran dolu görünür | ☐ Şeyma ☐ Barış |
+| Servis testleri gerçek `AppDbContext` ile bellek içi SQLite üzerinde (`Microsoft.EntityFrameworkCore.Sqlite`, yalnızca test projesinde) | SQL Server gerektirmeden ilişkiler ve filtreli benzersiz indeks de sınanır; EF InMemory sağlayıcısı indeks ve ilişki kurallarını uygulamaz | ☐ Şeyma ☐ Barış |
+| Bildirim servisi testlerde sahte (`SahteBildirim`) ile değiştirilir; testler kime hangi bildirimin gittiğini doğrular | SignalR ve e-posta kuyruğu test dışında kalır, testler hızlı ve kararlı | ☐ Şeyma ☐ Barış |
+| 9. haftada yeni özellik eklenmedi (özellik dondurma); yalnızca demo verisi, testler ve belgeler | Rehberdeki 9. hafta kuralı | ☐ Şeyma ☐ Barış |
